@@ -429,7 +429,7 @@ const CampaignsPage: React.FC = () => {
             <div className="bg-gradient-to-br from-navy-800 to-navy-900 text-white p-6 rounded-2xl shadow-xl space-y-4 max-w-sm mx-auto">
               <div className="text-center space-y-1">
                 <span className="text-xs uppercase tracking-widest text-gold-400 font-bold">
-                  THE EYE LAND
+                  THE EYE LAND OPTICALS
                 </span>
                 <h3 className="text-lg font-bold text-white">{activeQrCampaign.name}</h3>
                 <p className="text-xs text-white/70">Scan with phone camera to spin & win!</p>

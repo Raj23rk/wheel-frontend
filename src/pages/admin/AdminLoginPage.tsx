@@ -45,7 +45,7 @@ const AdminLoginPage: React.FC = () => {
             <FiEye className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-display font-bold text-white tracking-wide">
-            THE EYE LAND
+            THE EYE LAND OPTICALS
           </h1>
           <p className="text-white/60 text-sm">Spin & Win Administration Portal</p>
         </div>

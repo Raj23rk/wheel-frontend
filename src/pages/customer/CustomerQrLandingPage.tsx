@@ -37,7 +37,7 @@ const CustomerQrLandingPage: React.FC = () => {
         setCampaign({
           _id: 'default',
           name: 'Grand Store Spin & Win 2026',
-          description: 'Exclusive in-store customer reward campaign for THE EYE LAND.',
+          description: 'Exclusive in-store customer reward campaign for THE EYE LAND OPTICALS.',
           startDate: new Date().toISOString(),
           endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
           isActive: true,
@@ -78,7 +78,7 @@ const CustomerQrLandingPage: React.FC = () => {
         <div className="inline-flex items-center gap-2 bg-[#23334a] px-5 py-1.5 rounded-full border border-[#354c6e] shadow-lg">
           <FiEye className="w-4 h-4 text-[#e6b94d]" />
           <span className="font-display font-bold tracking-widest text-xs sm:text-sm text-white">
-            THE EYE LAND
+            THE EYE LAND OPTICALS
           </span>
         </div>
 
@@ -86,7 +86,7 @@ const CustomerQrLandingPage: React.FC = () => {
           {campaign?.name || 'Grand Store Spin & Win 2026'}
         </h1>
         <p className="text-[#e2b448] text-sm sm:text-base font-medium max-w-xl mx-auto drop-shadow-sm">
-          {campaign?.description || 'Exclusive in-store customer reward campaign for THE EYE LAND.'}
+          {campaign?.description || 'Exclusive in-store customer reward campaign for THE EYE LAND OPTICALS.'}
         </p>
       </header>
 
@@ -160,7 +160,7 @@ const CustomerQrLandingPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="text-center text-[#738aa6] text-xs pt-4 border-t border-[#2a3c53] mt-4 relative z-10">
-        <p>© 2026 THE EYE LAND Optical & Vision Center. All rights reserved.</p>
+        <p>© 2026 THE EYE LAND OPTICALS. All rights reserved.</p>
         <p className="mt-1 text-[#5c728e]">
           T&C Apply. One spin per mobile number per promotional campaign.
         </p>

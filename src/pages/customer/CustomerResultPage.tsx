@@ -36,7 +36,7 @@ const CustomerResultPage: React.FC = () => {
         <div className="inline-flex items-center gap-2 bg-white/10 px-4 py-1.5 rounded-full border border-white/20 backdrop-blur-sm">
           <FiEye className="w-5 h-5 text-gold-400" />
           <span className="font-display font-bold tracking-widest text-sm text-white">
-            THE EYE LAND
+            THE EYE LAND OPTICALS
           </span>
         </div>
         <h1 className="text-3xl font-display font-extrabold text-white">
@@ -87,7 +87,7 @@ const CustomerResultPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="text-center text-white/40 text-xs pt-4 border-t border-white/10">
-        <p>© 2026 THE EYE LAND Optical & Vision Center</p>
+        <p>© 2026 THE EYE LAND OPTICALS</p>
       </footer>
     </div>
   );

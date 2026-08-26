@@ -1,4 +1,4 @@
-/* ---- TypeScript interfaces for THE EYE LAND Spin & Win ---- */
+/* ---- TypeScript interfaces for THE EYE LAND OPTICALS Spin & Win ---- */
 
 export interface Offer {
   _id: string;

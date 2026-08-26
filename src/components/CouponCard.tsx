@@ -83,7 +83,7 @@ const CouponCard: React.FC<CouponCardProps> = ({ coupon, offer }) => {
           </div>
         )}
         <p className="text-white/50 text-[11px]">
-          Show this code to the cashier at THE EYE LAND store checkout to redeem.
+          Show this code to the cashier at THE EYE LAND OPTICALS store checkout to redeem.
         </p>
       </div>
     </div>

@@ -63,7 +63,7 @@ const AnalyticsPage: React.FC = () => {
             Campaign & Store Analytics
           </h1>
           <p className="text-gray-500 text-sm">
-            Conversion metrics, reward distribution, and footfall analysis for THE EYE LAND
+            Conversion metrics, reward distribution, and footfall analysis for THE EYE LAND OPTICALS
           </p>
         </div>
         <button

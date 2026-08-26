@@ -62,7 +62,7 @@ const OffersPage: React.FC = () => {
       description: '',
       minPurchase: 0,
       maxUses: 0,
-      terms: 'Valid at THE EYE LAND store. Cannot be combined with other offers.',
+      terms: 'Valid at THE EYE LAND OPTICALS store. Cannot be combined with other offers.',
       color: SEGMENT_COLORS[offers.length % SEGMENT_COLORS.length],
       isActive: true,
     });

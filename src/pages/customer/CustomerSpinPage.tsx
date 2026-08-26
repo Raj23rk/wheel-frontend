@@ -87,7 +87,7 @@ const CustomerSpinPage: React.FC = () => {
         setCampaign({
           _id: 'default',
           name: 'Grand Store Spin & Win 2026',
-          description: 'Exclusive in-store customer reward campaign for THE EYE LAND.',
+          description: 'Exclusive in-store customer reward campaign for THE EYE LAND OPTICALS.',
           startDate: new Date().toISOString(),
           endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
           isActive: true,
@@ -163,7 +163,7 @@ const CustomerSpinPage: React.FC = () => {
             discountType: 'percentage',
             discountValue: 20,
             description: `Exclusive offer for in-store redemption: ${selected.label}`,
-            terms: 'Valid at THE EYE LAND on all prescription lenses & designer frames within 30 days.',
+            terms: 'Valid at THE EYE LAND OPTICALS on all prescription lenses & designer frames within 30 days.',
             segmentLabel: selected.label,
             segmentColor: selected.color,
           },
@@ -251,7 +251,7 @@ const CustomerSpinPage: React.FC = () => {
         <div className="inline-flex items-center gap-2 bg-[#203047] px-4 py-1.5 rounded-full border border-[#314562] shadow-md">
           <FiEye className="w-4 h-4 text-[#e6b94d]" />
           <span className="font-display font-bold tracking-widest text-xs sm:text-sm text-white">
-            THE EYE LAND
+            THE EYE LAND OPTICALS
           </span>
         </div>
 
@@ -262,7 +262,7 @@ const CustomerSpinPage: React.FC = () => {
 
         {/* Subtitle */}
         <p className="text-[#e2b448] text-xs sm:text-sm font-medium max-w-lg mx-auto">
-          {campaign.description || 'Exclusive in-store customer reward campaign for THE EYE LAND.'}
+          {campaign.description || 'Exclusive in-store customer reward campaign for THE EYE LAND OPTICALS.'}
         </p>
       </header>
 
@@ -423,7 +423,7 @@ const CustomerSpinPage: React.FC = () => {
 
       {/* Store Footer */}
       <footer className="text-center text-[#738aa6] text-xs pt-4 border-t border-[#2a3c53] mt-6 relative z-10">
-        <p>© 2026 THE EYE LAND Optical & Vision Center. All rights reserved.</p>
+        <p>© 2026 THE EYE LAND OPTICALS. All rights reserved.</p>
         <p className="mt-0.5 text-[#5c728e]">
           T&C Apply. One spin per mobile number per promotional campaign.
         </p>

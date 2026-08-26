@@ -41,7 +41,7 @@ const AdminSidebar: React.FC = () => {
             <FiEye className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="font-display font-bold text-sm leading-tight">THE EYE LAND</h1>
+            <h1 className="font-display font-bold text-sm leading-tight">THE EYE LAND OPTICALS</h1>
             <p className="text-white/50 text-xs">Admin Panel</p>
           </div>
         </div>

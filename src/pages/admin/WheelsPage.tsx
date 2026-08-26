@@ -55,7 +55,7 @@ const WheelsPage: React.FC = () => {
 
   const openCreateModal = () => {
     setSelectedWheel(null);
-    setTitle('THE EYE LAND Wheel');
+    setTitle('THE EYE LAND OPTICALS Wheel');
     setSubtitle('Spin to win discount coupons and gifts!');
     setIsActive(true);
 

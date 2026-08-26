@@ -103,7 +103,7 @@ const DashboardPage: React.FC = () => {
             Store Performance Dashboard
           </h1>
           <p className="text-gray-500 text-sm">
-            Real-time analytics for THE EYE LAND promotional campaigns
+            Real-time analytics for THE EYE LAND OPTICALS promotional campaigns
           </p>
         </div>
 
