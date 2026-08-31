@@ -14,7 +14,7 @@ import {
 } from 'react-icons/fi';
 import StatsCard from '../../components/StatsCard';
 import DataTable from '../../components/DataTable';
-import api from '../../api';
+import api, { extractList } from '../../api';
 import type { AnalyticsData, Spin } from '../../types';
 import { formatDateTime } from '../../utils/helpers';
 
@@ -28,10 +28,10 @@ const DashboardPage: React.FC = () => {
     try {
       const [analyticsRes, spinsRes] = await Promise.all([
         api.get<AnalyticsData>('/admin/analytics'),
-        api.get<Spin[]>('/admin/spins'),
+        api.get('/admin/spins'),
       ]);
       setAnalytics(analyticsRes.data);
-      setRecentSpins(spinsRes.data.slice(0, 8)); // Top 8 recent spins
+      setRecentSpins(extractList<Spin>(spinsRes.data).slice(0, 8)); // Top 8 recent spins
     } catch (err) {
       console.error('Failed to load dashboard data', err);
     } finally {

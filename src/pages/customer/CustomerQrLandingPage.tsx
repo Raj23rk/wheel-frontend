@@ -31,7 +31,11 @@ const CustomerQrLandingPage: React.FC = () => {
           ? `/campaigns/public/${campaignId}`
           : `/campaigns/public`;
         const res = await api.get(endpoint);
-        setCampaign(res.data);
+        // Backend may return an array (no ID) or a single object (with ID)
+        const data = Array.isArray(res.data)
+          ? res.data.find((c: any) => c.isActive) || res.data[0]
+          : res.data;
+        setCampaign(data);
       } catch (err: any) {
         // Use default campaign fallback if no backend or error
         setCampaign({

@@ -11,7 +11,7 @@ import {
   FiDollarSign,
 } from 'react-icons/fi';
 import StatsCard from '../../components/StatsCard';
-import api from '../../api';
+import api, { extractList } from '../../api';
 import type { AnalyticsData, Spin } from '../../types';
 
 const AnalyticsPage: React.FC = () => {
@@ -24,10 +24,10 @@ const AnalyticsPage: React.FC = () => {
     try {
       const [analyticsRes, spinsRes] = await Promise.all([
         api.get<AnalyticsData>('/admin/analytics'),
-        api.get<Spin[]>('/admin/spins'),
+        api.get('/admin/spins'),
       ]);
       setAnalytics(analyticsRes.data);
-      setSpins(spinsRes.data);
+      setSpins(extractList<Spin>(spinsRes.data));
     } catch (err) {
       console.error('Failed to load analytics', err);
     } finally {

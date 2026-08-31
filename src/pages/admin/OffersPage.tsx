@@ -12,7 +12,7 @@ import {
 } from 'react-icons/fi';
 import DataTable from '../../components/DataTable';
 import Modal from '../../components/Modal';
-import api from '../../api';
+import api, { extractList } from '../../api';
 import type { Offer } from '../../types';
 import { getDiscountLabel, SEGMENT_COLORS } from '../../utils/helpers';
 
@@ -40,8 +40,8 @@ const OffersPage: React.FC = () => {
   const fetchOffers = async () => {
     setLoading(true);
     try {
-      const res = await api.get<Offer[]>('/admin/offers');
-      setOffers(res.data);
+      const res = await api.get('/admin/offers');
+      setOffers(extractList<Offer>(res.data));
     } catch (err) {
       console.error('Failed to load offers', err);
     } finally {

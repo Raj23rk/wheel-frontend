@@ -8,7 +8,7 @@ import {
   FiClock,
 } from 'react-icons/fi';
 import DataTable from '../../components/DataTable';
-import api from '../../api';
+import api, { extractList } from '../../api';
 import type { Spin, Campaign } from '../../types';
 import { formatDateTime } from '../../utils/helpers';
 
@@ -23,11 +23,11 @@ const SpinsPage: React.FC = () => {
     setLoading(true);
     try {
       const [spinsRes, campaignsRes] = await Promise.all([
-        api.get<Spin[]>('/admin/spins'),
-        api.get<Campaign[]>('/admin/campaigns'),
+        api.get('/admin/spins'),
+        api.get('/admin/campaigns'),
       ]);
-      setSpins(spinsRes.data);
-      setCampaigns(campaignsRes.data);
+      setSpins(extractList<Spin>(spinsRes.data));
+      setCampaigns(extractList<Campaign>(campaignsRes.data));
     } catch (err) {
       console.error('Failed to load spins history', err);
     } finally {

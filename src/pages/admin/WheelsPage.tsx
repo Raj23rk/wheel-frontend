@@ -12,7 +12,7 @@ import {
 import DataTable from '../../components/DataTable';
 import Modal from '../../components/Modal';
 import SpinWheel from '../../components/SpinWheel';
-import api from '../../api';
+import api, { extractList } from '../../api';
 import type { Wheel, Offer, WheelSegment } from '../../types';
 import { SEGMENT_COLORS } from '../../utils/helpers';
 
@@ -37,11 +37,11 @@ const WheelsPage: React.FC = () => {
     setLoading(true);
     try {
       const [wheelsRes, offersRes] = await Promise.all([
-        api.get<Wheel[]>('/admin/wheels'),
-        api.get<Offer[]>('/admin/offers'),
+        api.get('/admin/wheels'),
+        api.get('/admin/offers'),
       ]);
-      setWheels(wheelsRes.data);
-      setOffers(offersRes.data);
+      setWheels(extractList<Wheel>(wheelsRes.data));
+      setOffers(extractList<Offer>(offersRes.data));
     } catch (err) {
       console.error('Failed to load wheels or offers', err);
     } finally {

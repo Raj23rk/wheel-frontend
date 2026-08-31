@@ -17,7 +17,7 @@ const CustomerResultPage: React.FC = () => {
       setLoading(true);
       setError('');
       try {
-        const res = await api.get(`/admin/coupons/${code}`);
+        const res = await api.get(`/coupons/public/${code}`);
         setCoupon(res.data);
       } catch (err: any) {
         setError(err.response?.data?.message || 'Coupon not found or invalid.');

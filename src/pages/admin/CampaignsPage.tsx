@@ -13,7 +13,7 @@ import {
 } from 'react-icons/fi';
 import DataTable from '../../components/DataTable';
 import Modal from '../../components/Modal';
-import api from '../../api';
+import api, { extractList } from '../../api';
 import type { Campaign, Wheel } from '../../types';
 import { formatDate, toInputDate, copyToClipboard } from '../../utils/helpers';
 
@@ -45,11 +45,11 @@ const CampaignsPage: React.FC = () => {
     setLoading(true);
     try {
       const [campRes, wheelsRes] = await Promise.all([
-        api.get<Campaign[]>('/admin/campaigns'),
-        api.get<Wheel[]>('/admin/wheels'),
+        api.get('/admin/campaigns'),
+        api.get('/admin/wheels'),
       ]);
-      setCampaigns(campRes.data);
-      setWheels(wheelsRes.data);
+      setCampaigns(extractList<Campaign>(campRes.data));
+      setWheels(extractList<Wheel>(wheelsRes.data));
     } catch (err) {
       console.error('Failed to load campaigns or wheels', err);
     } finally {

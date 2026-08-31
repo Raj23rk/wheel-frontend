@@ -11,7 +11,7 @@ import {
 } from 'react-icons/fi';
 import DataTable from '../../components/DataTable';
 import Modal from '../../components/Modal';
-import api from '../../api';
+import api, { extractList } from '../../api';
 import type { Coupon } from '../../types';
 import { formatDate, formatDateTime, getDiscountLabel } from '../../utils/helpers';
 
@@ -31,8 +31,8 @@ const CouponsPage: React.FC = () => {
   const fetchCoupons = async () => {
     setLoading(true);
     try {
-      const res = await api.get<Coupon[]>('/admin/coupons');
-      setCoupons(res.data);
+      const res = await api.get('/admin/coupons');
+      setCoupons(extractList<Coupon>(res.data));
     } catch (err) {
       console.error('Failed to load coupons', err);
     } finally {

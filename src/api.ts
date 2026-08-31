@@ -39,4 +39,15 @@ api.interceptors.response.use(
   }
 );
 
+/**
+ * Safely extract an array from either a flat array response
+ * or a paginated `{ data: [...], total, page, pages }` response.
+ * Usage: const items = extractList(res.data);
+ */
+export function extractList<T>(responseData: T[] | { data: T[] } | any): T[] {
+  if (Array.isArray(responseData)) return responseData;
+  if (responseData && Array.isArray(responseData.data)) return responseData.data;
+  return [];
+}
+
 export default api;
