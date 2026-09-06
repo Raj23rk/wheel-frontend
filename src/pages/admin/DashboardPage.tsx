@@ -52,11 +52,11 @@ const DashboardPage: React.FC = () => {
       ),
     },
     {
-      key: 'customerPhone',
-      header: 'Customer Phone',
+      key: 'customer',
+      header: 'Customer',
       render: (item: Spin) => (
-        <span className="font-mono font-medium text-navy-800">
-          +91 {item.customerPhone}
+        <span className="font-mono font-medium text-navy-800 text-xs">
+          {item.customerEmail || (item.customerPhone ? `+91 ${item.customerPhone}` : '—')}
         </span>
       ),
     },
@@ -138,7 +138,7 @@ const DashboardPage: React.FC = () => {
           value={analytics?.totalCoupons ?? 0}
           icon={<FiTag className="w-6 h-6" />}
           color="bg-gold-500"
-          subtitle="Issued to verified phone numbers"
+          subtitle="Issued to verified customers"
         />
         <StatsCard
           title="Coupons Redeemed"

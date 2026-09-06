@@ -27,7 +27,7 @@ const CustomerSpinPage: React.FC = () => {
 
   // Flow states: 'otp' | 'ready' | 'spinning' | 'result' | 'alreadySpun'
   const [flowState, setFlowState] = useState<'otp' | 'ready' | 'spinning' | 'result' | 'alreadySpun'>('otp');
-  const [verifiedPhone, setVerifiedPhone] = useState<string>('');
+  const [verifiedEmail, setVerifiedEmail] = useState<string>('');
   const [winningIndex, setWinningIndex] = useState<number | null>(null);
   const [spinResult, setSpinResult] = useState<SpinResult | null>(null);
   const [spinError, setSpinError] = useState('');
@@ -80,9 +80,9 @@ const CustomerSpinPage: React.FC = () => {
 
         // Check if user already has an active verified session
         const token = sessionStorage.getItem('otpToken');
-        const phone = sessionStorage.getItem('customerPhone');
-        if (token && phone) {
-          setVerifiedPhone(phone);
+        const email = sessionStorage.getItem('customerEmail');
+        if (token && email) {
+          setVerifiedEmail(email);
           setFlowState('ready');
         }
       } catch (err: any) {
@@ -118,20 +118,20 @@ const CustomerSpinPage: React.FC = () => {
   }, [campaignId]);
 
   // Request OTP handler
-  const handleRequestOtp = async (phone: string) => {
-    const res = await api.post('/otp/request', { phone });
+  const handleRequestOtp = async (email: string) => {
+    const res = await api.post('/otp/request', { email });
     if (res.data?.code) {
-      console.log(`[STUB / FALLBACK OTP CODE] for +91${phone}: ${res.data.code}`);
+      console.log(`[STUB / FALLBACK OTP CODE] for ${email}: ${res.data.code}`);
     }
   };
 
   // Verify OTP handler
-  const handleVerifyOtp = async (phone: string, code: string): Promise<string> => {
-    const res = await api.post('/otp/verify', { phone, code });
+  const handleVerifyOtp = async (email: string, code: string): Promise<string> => {
+    const res = await api.post('/otp/verify', { email, code });
     const token = res.data.token;
     sessionStorage.setItem('otpToken', token);
-    sessionStorage.setItem('customerPhone', phone);
-    setVerifiedPhone(phone);
+    sessionStorage.setItem('customerEmail', email);
+    setVerifiedEmail(email);
     return token;
   };
 
@@ -271,19 +271,19 @@ const CustomerSpinPage: React.FC = () => {
 
       {/* Main Interactive Stage */}
       <main className="flex-1 flex flex-col items-center justify-center my-2 max-w-lg mx-auto w-full relative z-10">
-        {/* State 1: Phone & OTP verification (Matches uploaded Screenshot) */}
+        {/* State 1: Email & OTP verification */}
         {flowState === 'otp' && (
           <div className="w-full space-y-5 animate-fade-in">
             {/* Dark Card with Gift Icon and Heading */}
             <div className="bg-[#24344a] border border-[#374d6d] rounded-2xl p-6 text-center space-y-2 shadow-xl">
               <FiGift className="w-10 h-10 text-[#e6b94d] mx-auto" />
-              <h2 className="text-xl font-bold text-white">Enter Mobile Number to Spin</h2>
+              <h2 className="text-xl font-bold text-white">Enter Email Address to Spin</h2>
               <p className="text-[#93a7c0] text-xs sm:text-sm">
                 Each verified customer gets 1 lucky spin for this campaign.
               </p>
             </div>
 
-            {/* Mobile Number / OTP Input & Send Button */}
+            {/* Email / OTP Input & Send Button */}
             <OtpForm
               onRequestOtp={handleRequestOtp}
               onVerifyOtp={handleVerifyOtp}
@@ -306,10 +306,10 @@ const CustomerSpinPage: React.FC = () => {
         {/* State 2 & 3: Wheel view & Spin in Progress */}
         {(flowState === 'ready' || flowState === 'spinning') && (
           <div className="flex flex-col items-center justify-center space-y-6 w-full animate-fade-in">
-            {/* Phone verified badge */}
+            {/* Email verified badge */}
             <div className="flex items-center gap-2 bg-[#233852] px-4 py-1.5 rounded-full text-xs text-white/90 border border-[#374d6d]">
               <FiCheckCircle className="w-4 h-4 text-green-400" />
-              <span>Verified: +91 {verifiedPhone}</span>
+              <span>Verified: {verifiedEmail}</span>
             </div>
 
             {/* Wheel Component */}
@@ -361,7 +361,7 @@ const CustomerSpinPage: React.FC = () => {
                 You won: <strong className="text-white">{spinResult.result.offerName}</strong>
               </p>
               <p className="text-xs text-[#98adc7]">
-                We also dispatched your prize coupon via SMS to +91 {verifiedPhone}
+                We also sent your prize coupon details to {verifiedEmail}
               </p>
             </div>
 
@@ -405,11 +405,11 @@ const CustomerSpinPage: React.FC = () => {
             </div>
             <h2 className="text-2xl font-bold text-white">Already Spun</h2>
             <p className="text-white/80 text-sm">
-              You have already participated in this promotion with phone number{' '}
-              <strong className="text-[#e6b94d]">+91 {verifiedPhone}</strong>.
+              You have already participated in this promotion with email{' '}
+              <strong className="text-[#e6b94d]">{verifiedEmail}</strong>.
             </p>
             <p className="text-[#849bbb] text-xs">
-              Check your SMS or in-store profile for your generated coupon code.
+              Check your email or in-store profile for your generated coupon code.
             </p>
             <div className="pt-2">
               <Link
@@ -428,7 +428,7 @@ const CustomerSpinPage: React.FC = () => {
       <footer className="text-center text-[#738aa6] text-xs pt-4 border-t border-[#2a3c53] mt-6 relative z-10">
         <p>© 2026 THE EYE LAND OPTICALS. All rights reserved.</p>
         <p className="mt-0.5 text-[#5c728e]">
-          T&C Apply. One spin per mobile number per promotional campaign.
+          T&C Apply. One spin per email address per promotional campaign.
         </p>
       </footer>
 

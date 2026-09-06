@@ -40,11 +40,12 @@ const SpinsPage: React.FC = () => {
   }, []);
 
   const filteredSpins = spins.filter((s) => {
-    const phoneMatch = s.customerPhone.includes(searchTerm);
+    const contact = s.customerEmail || s.customerPhone || '';
+    const contactMatch = contact.toLowerCase().includes(searchTerm.toLowerCase());
     const resultMatch = (s.result || (s.offerId as any)?.name || '')
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
-    const matchesSearch = phoneMatch || resultMatch;
+    const matchesSearch = contactMatch || resultMatch;
 
     if (!matchesSearch) return false;
 
@@ -58,10 +59,10 @@ const SpinsPage: React.FC = () => {
 
   const handleExportCSV = () => {
     if (filteredSpins.length === 0) return;
-    const headers = ['Date & Time', 'Customer Phone', 'Campaign', 'Reward Won', 'Coupon Code'];
+    const headers = ['Date & Time', 'Customer', 'Campaign', 'Reward Won', 'Coupon Code'];
     const rows = filteredSpins.map((s) => [
       formatDateTime(s.createdAt),
-      `+91${s.customerPhone}`,
+      s.customerEmail || (s.customerPhone ? `+91${s.customerPhone}` : '—'),
       (s.campaignId as any)?.name || (s.campaign as any)?.name || 'Campaign',
       s.result || (s.offerId as any)?.name || 'Offer',
       (s.couponId as any)?.code || (s.coupon as any)?.code || '—',
@@ -91,11 +92,11 @@ const SpinsPage: React.FC = () => {
       ),
     },
     {
-      key: 'customerPhone',
-      header: 'Customer Phone',
+      key: 'customer',
+      header: 'Customer',
       render: (s: Spin) => (
-        <span className="font-mono font-semibold text-navy-900">
-          +91 {s.customerPhone}
+        <span className="font-mono font-semibold text-navy-900 text-xs">
+          {s.customerEmail || (s.customerPhone ? `+91 ${s.customerPhone}` : '—')}
         </span>
       ),
     },
@@ -180,7 +181,7 @@ const SpinsPage: React.FC = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by customer phone or reward name..."
+            placeholder="Search by customer email or reward name..."
             className="input-field text-sm pl-10 py-2 bg-gray-50/50"
           />
         </div>

@@ -73,9 +73,9 @@ const CouponsPage: React.FC = () => {
   // Filter coupons based on search and status
   const filteredCoupons = coupons.filter((c) => {
     const codeMatch = c.code.toLowerCase().includes(searchTerm.toLowerCase());
-    const phoneMatch = c.customerPhone.includes(searchTerm);
+    const contactMatch = (c.customerEmail || c.customerPhone || '').toLowerCase().includes(searchTerm.toLowerCase());
     const offerName = ((c.offerId as any)?.name || (c.offer as any)?.name || '').toLowerCase();
-    const matchesSearch = codeMatch || phoneMatch || offerName.includes(searchTerm.toLowerCase());
+    const matchesSearch = codeMatch || contactMatch || offerName.includes(searchTerm.toLowerCase());
 
     const isExpired = new Date(c.expiresAt) < new Date();
     const isRedeemed = c.redeemed || c.status === 'redeemed';
@@ -106,11 +106,11 @@ const CouponsPage: React.FC = () => {
       ),
     },
     {
-      key: 'customerPhone',
-      header: 'Customer Phone',
+      key: 'customer',
+      header: 'Customer',
       render: (c: Coupon) => (
-        <span className="font-mono font-medium text-navy-800">
-          +91 {c.customerPhone}
+        <span className="font-mono font-medium text-navy-800 text-xs">
+          {c.customerEmail || (c.customerPhone ? `+91 ${c.customerPhone}` : '—')}
         </span>
       ),
     },
@@ -230,7 +230,7 @@ const CouponsPage: React.FC = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by Coupon Code or Customer Phone..."
+            placeholder="Search by Coupon Code, Email or Phone..."
             className="input-field text-sm pl-10 py-2 bg-gray-50/50"
           />
         </div>
@@ -285,8 +285,10 @@ const CouponsPage: React.FC = () => {
             {/* Reward Summary */}
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2">
               <div className="flex justify-between items-center text-xs text-gray-500">
-                <span>Customer Phone:</span>
-                <span className="font-mono font-bold text-navy-800">+91 {selectedCoupon.customerPhone}</span>
+                <span>Customer:</span>
+                <span className="font-mono font-bold text-navy-800">
+                  {selectedCoupon.customerEmail || (selectedCoupon.customerPhone ? `+91 ${selectedCoupon.customerPhone}` : '—')}
+                </span>
               </div>
               <div className="flex justify-between items-center text-xs text-gray-500">
                 <span>Reward:</span>

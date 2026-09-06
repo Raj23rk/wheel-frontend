@@ -56,7 +56,8 @@ export interface Coupon {
   offer?: string | Offer;
   campaignId?: string | Campaign;
   campaign?: string | Campaign;
-  customerPhone: string;
+  customerEmail?: string;
+  customerPhone?: string;
   spin?: string;
   redeemed?: boolean;
   status?: 'valid' | 'redeemed' | 'expired';
@@ -71,7 +72,8 @@ export interface Spin {
   _id: string;
   campaignId?: string | Campaign;
   campaign?: string | Campaign;
-  customerPhone: string;
+  customerEmail?: string;
+  customerPhone?: string;
   offerId?: string | Offer;
   offer?: string | Offer;
   couponId?: string | Coupon;

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://wheel-backend-mq3z.onrender.com/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'https://wheel-backend-mq3z.onrender.com/api',
   headers: {
     'Content-Type': 'application/json',
   },

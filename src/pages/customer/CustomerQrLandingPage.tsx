@@ -138,7 +138,7 @@ const CustomerQrLandingPage: React.FC = () => {
             <div className="bg-[#1c293d]/80 border border-[#314663] p-3 rounded-xl flex flex-col justify-between">
               <span className="text-[#e6b94d] font-bold text-xs uppercase tracking-wider">Step 2</span>
               <p className="text-[11px] sm:text-xs text-white/90 font-medium mt-1 leading-snug">
-                Enter Phone & verify SMS OTP
+                Enter Email & verify OTP
               </p>
             </div>
             <div className="bg-[#1c293d]/80 border border-[#314663] p-3 rounded-xl flex flex-col justify-between">
@@ -155,7 +155,7 @@ const CustomerQrLandingPage: React.FC = () => {
               onClick={handleStartOnDevice}
               className="w-full bg-gradient-to-r from-[#8c6d37] to-[#a48043] hover:from-[#9c7b40] hover:to-[#b58e4d] text-white font-bold py-3.5 px-6 rounded-xl shadow-xl active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 text-sm sm:text-base tracking-wide border border-[#b89352]/40"
             >
-              <span>Tap to Enter Phone Number on this Screen</span>
+              <span>Tap to Enter Email on this Screen</span>
               <FiArrowRight className="w-5 h-5" />
             </button>
           </div>
@@ -166,7 +166,7 @@ const CustomerQrLandingPage: React.FC = () => {
       <footer className="text-center text-[#738aa6] text-xs pt-4 border-t border-[#2a3c53] mt-4 relative z-10">
         <p>© 2026 THE EYE LAND OPTICALS. All rights reserved.</p>
         <p className="mt-1 text-[#5c728e]">
-          T&C Apply. One spin per mobile number per promotional campaign.
+          T&C Apply. One spin per email address per promotional campaign.
         </p>
       </footer>
     </div>
