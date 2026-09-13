@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
+import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import {
   FiEye,
   FiSmartphone,
@@ -10,9 +10,15 @@ import {
   FiCheckCircle,
   FiRefreshCw,
   FiGift,
+  FiDownload,
 } from 'react-icons/fi';
 import api from '../../api';
 import type { Campaign } from '../../types';
+import { formatDate } from '../../utils/helpers';
+import {
+  downloadCleanQrPng,
+  downloadBrandedStandeeCard,
+} from '../../utils/qrDownload';
 
 const CustomerQrLandingPage: React.FC = () => {
   const { campaignId } = useParams<{ campaignId?: string }>();
@@ -71,6 +77,22 @@ const CustomerQrLandingPage: React.FC = () => {
     }
   };
 
+  const handleDownloadQr = () => {
+    const title = campaign?.name ? `THE EYE LAND OPTICALS - ${campaign.name}` : 'THE EYE LAND OPTICALS - Spin & Win';
+    const filename = `${(campaign?.name || 'spin_win_kiosk').replace(/[^a-z0-9]/gi, '_').toLowerCase()}_qr.png`;
+    downloadCleanQrPng('kiosk-qr-canvas', filename, { title });
+  };
+
+  const handleDownloadStandee = () => {
+    downloadBrandedStandeeCard({
+      campaignName: campaign?.name || 'Store Lucky Spin & Win',
+      qrCanvasId: 'kiosk-qr-canvas',
+      startDate: campaign?.startDate ? formatDate(campaign.startDate) : undefined,
+      endDate: campaign?.endDate ? formatDate(campaign.endDate) : undefined,
+      filename: `${(campaign?.name || 'store_kiosk').replace(/[^a-z0-9]/gi, '_').toLowerCase()}_standee.png`,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-[#1c293d] text-white flex flex-col justify-between p-4 sm:p-6 select-none relative overflow-x-hidden">
       {/* Background ambient lighting */}
@@ -111,19 +133,45 @@ const CustomerQrLandingPage: React.FC = () => {
           </div>
 
           {/* QR Code Container */}
-          <div className="relative inline-block p-4 bg-white rounded-2xl shadow-2xl border-4 border-[#e6b94d]/40">
-            <QRCodeSVG
-              value={getSpinUrl()}
-              size={220}
-              level="H"
-              includeMargin={false}
-              fgColor="#121e2d"
-              bgColor="#ffffff"
-            />
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-10 h-10 bg-white rounded-full p-1 shadow-md flex items-center justify-center border border-[#e6b94d]">
-                <FiGift className="w-5 h-5 text-[#8c6d37]" />
+          <div className="space-y-3">
+            <div className="relative inline-block p-4 bg-white rounded-2xl shadow-2xl border-4 border-[#e6b94d]/40">
+              <QRCodeCanvas
+                id="kiosk-qr-canvas"
+                value={getSpinUrl()}
+                size={360}
+                level="H"
+                marginSize={1}
+                fgColor="#121e2d"
+                bgColor="#ffffff"
+                className="w-52 h-52 sm:w-56 sm:h-56 mx-auto rounded-lg"
+              />
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="w-10 h-10 bg-white rounded-full p-1 shadow-md flex items-center justify-center border border-[#e6b94d]">
+                  <FiGift className="w-5 h-5 text-[#8c6d37]" />
+                </div>
               </div>
+            </div>
+
+            {/* Quick Download Buttons */}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadQr}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1c293d]/90 hover:bg-[#253752] text-[#e6b94d] hover:text-[#ffd666] text-xs font-semibold border border-[#e6b94d]/30 shadow-md transition-all active:scale-95"
+                title="Download high-resolution QR code image (PNG)"
+              >
+                <FiDownload className="w-3.5 h-3.5" />
+                <span>Download QR Image</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadStandee}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1c293d]/90 hover:bg-[#253752] text-slate-300 hover:text-white text-xs font-semibold border border-slate-600/50 shadow-md transition-all active:scale-95"
+                title="Download full branded counter poster (PNG)"
+              >
+                <FiDownload className="w-3.5 h-3.5 text-[#e6b94d]" />
+                <span>Download Standee Poster</span>
+              </button>
             </div>
           </div>
 

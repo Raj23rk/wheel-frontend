@@ -10,12 +10,19 @@ import {
   FiCheck,
   FiPrinter,
   FiDisc,
+  FiDownload,
 } from 'react-icons/fi';
+import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import DataTable from '../../components/DataTable';
 import Modal from '../../components/Modal';
 import api, { extractList } from '../../api';
 import type { Campaign, Wheel } from '../../types';
 import { formatDate, toInputDate, copyToClipboard } from '../../utils/helpers';
+import {
+  downloadCleanQrPng,
+  downloadBrandedStandeeCard,
+  downloadSvgAsFile,
+} from '../../utils/qrDownload';
 
 const CampaignsPage: React.FC = () => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -166,6 +173,34 @@ const CampaignsPage: React.FC = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+  };
+
+  const handleDownloadQrPng = () => {
+    if (!activeQrCampaign) return;
+    downloadCleanQrPng(
+      'campaign-qr-canvas',
+      `${activeQrCampaign.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_qr.png`,
+      { title: `THE EYE LAND OPTICALS - ${activeQrCampaign.name}` }
+    );
+  };
+
+  const handleDownloadStandee = () => {
+    if (!activeQrCampaign) return;
+    downloadBrandedStandeeCard({
+      campaignName: activeQrCampaign.name,
+      qrCanvasId: 'campaign-qr-canvas',
+      startDate: formatDate(activeQrCampaign.startDate),
+      endDate: formatDate(activeQrCampaign.endDate),
+      filename: `${activeQrCampaign.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_standee.png`,
+    });
+  };
+
+  const handleDownloadSvg = () => {
+    if (!activeQrCampaign) return;
+    downloadSvgAsFile(
+      'campaign-qr-svg',
+      `${activeQrCampaign.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_qr.svg`
+    );
   };
 
   const columns = [
@@ -425,30 +460,50 @@ const CampaignsPage: React.FC = () => {
           title={`In-Store QR Code: ${activeQrCampaign.name}`}
           size="md"
         >
-          <div className="text-center space-y-5 p-2">
-            <div className="bg-gradient-to-br from-navy-800 to-navy-900 text-white p-6 rounded-2xl shadow-xl space-y-4 max-w-sm mx-auto">
+          <div className="text-center space-y-4 p-1">
+            {/* Standee Preview Card */}
+            <div className="bg-gradient-to-br from-navy-800 to-navy-900 text-white p-5 rounded-2xl shadow-xl space-y-3.5 max-w-sm mx-auto border border-gold-400/20">
               <div className="text-center space-y-1">
-                <span className="text-xs uppercase tracking-widest text-gold-400 font-bold">
-                  THE EYE LAND OPTICALS
+                <span className="text-[11px] uppercase tracking-widest text-gold-400 font-bold">
+                  ★ THE EYE LAND OPTICALS ★
                 </span>
-                <h3 className="text-lg font-bold text-white">{activeQrCampaign.name}</h3>
-                <p className="text-xs text-white/70">Scan with phone camera to spin & win!</p>
+                <h3 className="text-lg font-bold text-white leading-tight">{activeQrCampaign.name}</h3>
+                <p className="text-xs text-white/75">Scan with phone camera to spin & win!</p>
               </div>
 
-              {/* QR Image via public fast API generator */}
-              <div className="bg-white p-3 rounded-xl inline-block shadow-inner">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-                    getCampaignUrl(activeQrCampaign._id)
-                  )}`}
-                  alt="Campaign QR Code"
-                  className="w-44 h-44 mx-auto"
+              {/* QR Image rendered locally via QRCodeCanvas */}
+              <div className="bg-white p-3.5 rounded-xl inline-block shadow-lg border border-gold-400/30">
+                <QRCodeCanvas
+                  id="campaign-qr-canvas"
+                  value={getCampaignUrl(activeQrCampaign._id)}
+                  size={360}
+                  level="H"
+                  marginSize={1}
+                  fgColor="#0f172a"
+                  bgColor="#ffffff"
+                  className="w-44 h-44 mx-auto rounded"
                 />
+                {/* Hidden SVG for vector download */}
+                <div className="hidden">
+                  <QRCodeSVG
+                    id="campaign-qr-svg"
+                    value={getCampaignUrl(activeQrCampaign._id)}
+                    size={400}
+                    level="H"
+                    fgColor="#0f172a"
+                    bgColor="#ffffff"
+                  />
+                </div>
               </div>
 
-              <p className="text-[11px] text-gold-300/80">
-                Valid: {formatDate(activeQrCampaign.startDate)} - {formatDate(activeQrCampaign.endDate)}
-              </p>
+              <div className="space-y-1">
+                <p className="text-[11px] text-gold-300 font-medium">
+                  Valid: {formatDate(activeQrCampaign.startDate)} - {formatDate(activeQrCampaign.endDate)}
+                </p>
+                <p className="text-[10px] text-white/50">
+                  Spin Wheel • Guaranteed Instant Discount
+                </p>
+              </div>
             </div>
 
             {/* Campaign URL Link Box */}
@@ -459,34 +514,65 @@ const CampaignsPage: React.FC = () => {
                   type="text"
                   readOnly
                   value={getCampaignUrl(activeQrCampaign._id)}
-                  className="input-field text-xs py-1.5 bg-white select-all"
+                  className="input-field text-xs py-1.5 bg-white select-all font-mono"
                 />
                 <button
                   onClick={() => handleCopyLink(getCampaignUrl(activeQrCampaign._id))}
                   className="btn-secondary text-xs py-1.5 px-3 whitespace-nowrap inline-flex items-center gap-1"
                 >
-                  {copied ? <FiCheck className="w-3.5 h-3.5 text-green-400" /> : <FiCopy className="w-3.5 h-3.5" />}
+                  {copied ? <FiCheck className="w-3.5 h-3.5 text-green-500" /> : <FiCopy className="w-3.5 h-3.5" />}
                   {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex justify-center gap-3">
-              <button
-                onClick={() => window.print()}
-                className="btn-secondary inline-flex items-center gap-2 text-xs py-2 px-4"
-              >
-                <FiPrinter className="w-4 h-4" /> Print Counter Standee
-              </button>
-              <a
-                href={getCampaignUrl(activeQrCampaign._id)}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary inline-flex items-center gap-2 text-xs py-2 px-4"
-              >
-                <FiExternalLink className="w-4 h-4" /> Test Live Customer Spin
-              </a>
+            {/* Download Options */}
+            <div className="space-y-2.5 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadQrPng}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-md transition-all active:scale-95"
+                  title="Download clean QR code PNG for stickers or designs"
+                >
+                  <FiDownload className="w-4 h-4" /> Download QR Image (PNG)
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadStandee}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-navy-800 hover:bg-navy-700 text-gold-300 hover:text-gold-200 font-semibold text-xs py-2.5 px-3 rounded-xl border border-gold-400/40 shadow-md transition-all active:scale-95"
+                  title="Download complete branded counter standee poster"
+                >
+                  <FiDownload className="w-4 h-4" /> Download Standee Flyer
+                </button>
+              </div>
+
+              {/* Auxiliary Actions */}
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={handleDownloadSvg}
+                  className="btn-secondary inline-flex items-center gap-1.5 text-xs py-1.5 px-3"
+                  title="Download vector SVG format for HD printing"
+                >
+                  <FiDownload className="w-3.5 h-3.5 text-gray-500" /> Download SVG
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="btn-secondary inline-flex items-center gap-1.5 text-xs py-1.5 px-3"
+                >
+                  <FiPrinter className="w-3.5 h-3.5" /> Print Standee
+                </button>
+                <a
+                  href={getCampaignUrl(activeQrCampaign._id)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary inline-flex items-center gap-1.5 text-xs py-1.5 px-3 text-gold-600 hover:text-gold-700"
+                >
+                  <FiExternalLink className="w-3.5 h-3.5" /> Test Live Spin
+                </a>
+              </div>
             </div>
           </div>
         </Modal>
