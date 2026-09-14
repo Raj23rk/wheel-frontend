@@ -89,6 +89,22 @@
   }
 }
 
+@keyframes pointer-tick {
+  0%, 100% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  30% {
+    transform: translateX(-50%) rotate(-10deg);
+  }
+  70% {
+    transform: translateX(-50%) rotate(8deg);
+  }
+}
+
+.animate-pointer-tick {
+  animation: pointer-tick 0.1s ease-in-out infinite;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

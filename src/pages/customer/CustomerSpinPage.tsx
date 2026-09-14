@@ -35,6 +35,7 @@ const CustomerSpinPage: React.FC = () => {
 
   // Fetch campaign data
   useEffect(() => {
+    let isMounted = true;
     const fetchCampaign = async () => {
       setLoading(true);
       setError('');
@@ -42,11 +43,28 @@ const CustomerSpinPage: React.FC = () => {
         const endpoint = campaignId
           ? `/campaigns/public/${campaignId}`
           : `/campaigns/public`;
-        const res = await api.get(endpoint);
+        
+        // Safety timeout of 6 seconds so the page never hangs indefinitely
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+        const res = await api.get(endpoint, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!isMounted) return;
+
         // Backend may return an array (no ID) or a single object (with ID)
-        const data = Array.isArray(res.data)
-          ? res.data.find((c: any) => c.isActive) || res.data[0]
-          : res.data;
+        let data = res.data;
+        if (Array.isArray(data)) {
+          data = data.find((c: any) => c.isActive) || data[0];
+        } else if (data && data.data && Array.isArray(data.data)) {
+          data = data.data.find((c: any) => c.isActive) || data.data[0];
+        }
+
+        if (!data || !data._id) {
+          throw new Error('No campaign returned from server');
+        }
+
         setCampaign(data);
 
         // Extract wheel segments
@@ -61,20 +79,16 @@ const CustomerSpinPage: React.FC = () => {
           }));
           setSegments(segs);
         } else {
-          // Fallback segments matching store wheel
+          // Default optical promotional segments
           setSegments([
-            { label: 'PILLOW', color: '#d97706', probability: 10 },
-            { label: 'LUCK NEXT TIME', color: '#7c3aed', probability: 15 },
-            { label: 'TOTE BAG', color: '#059669', probability: 10 },
-            { label: 'LUCK NEXT TIME', color: '#dc2626', probability: 15 },
-            { label: 'TRY AGAIN', color: '#0284c7', probability: 10 },
-            { label: 'JERSEY', color: '#db2777', probability: 8 },
-            { label: 'LUCK NEXT TIME', color: '#ea580c', probability: 15 },
-            { label: '100 CASH', color: '#16a34a', probability: 7 },
-            { label: 'SURPRISE GIFT', color: '#9333ea', probability: 10 },
-            { label: '20% OFF FRAMES', color: '#0891b2', probability: 12 },
-            { label: 'FREE LENS KIT', color: '#ca8a04', probability: 12 },
-            { label: 'FREE CHECKUP', color: '#be123c', probability: 10 },
+            { label: 'Free Frame', color: '#E53E3E', probability: 12.5 },
+            { label: 'Buy One Get One', color: '#DD6B20', probability: 12.5 },
+            { label: '15% Offer on Spectical', color: '#D69E2E', probability: 12.5 },
+            { label: '30% Offer on Spectical', color: '#38A169', probability: 12.5 },
+            { label: '10% On Branded Frames', color: '#319795', probability: 12.5 },
+            { label: 'Free Blue Ray Protection Coating', color: '#3182CE', probability: 12.5 },
+            { label: 'Old Frame Exchange Offer', color: '#805AD5', probability: 12.5 },
+            { label: '30% Offer in Drive Safe Lens', color: '#D53F8C', probability: 12.5 },
           ]);
         }
 
@@ -86,6 +100,8 @@ const CustomerSpinPage: React.FC = () => {
           setFlowState('ready');
         }
       } catch (err: any) {
+        if (!isMounted) return;
+        console.warn('Using fallback store campaign:', err.message);
         // Fallback default campaign if no campaign in DB yet
         setCampaign({
           _id: 'default',
@@ -96,25 +112,26 @@ const CustomerSpinPage: React.FC = () => {
           isActive: true,
         });
         setSegments([
-          { label: 'PILLOW', color: '#d97706', probability: 10 },
-          { label: 'LUCK NEXT TIME', color: '#7c3aed', probability: 15 },
-          { label: 'TOTE BAG', color: '#059669', probability: 10 },
-          { label: 'LUCK NEXT TIME', color: '#dc2626', probability: 15 },
-          { label: 'TRY AGAIN', color: '#0284c7', probability: 10 },
-          { label: 'JERSEY', color: '#db2777', probability: 8 },
-          { label: 'LUCK NEXT TIME', color: '#ea580c', probability: 15 },
-          { label: '100 CASH', color: '#16a34a', probability: 7 },
-          { label: 'SURPRISE GIFT', color: '#9333ea', probability: 10 },
-          { label: '20% OFF FRAMES', color: '#0891b2', probability: 12 },
-          { label: 'FREE LENS KIT', color: '#ca8a04', probability: 12 },
-          { label: 'FREE CHECKUP', color: '#be123c', probability: 10 },
+          { label: 'Free Frame', color: '#E53E3E', probability: 12.5 },
+          { label: 'Buy One Get One', color: '#DD6B20', probability: 12.5 },
+          { label: '15% Offer on Spectical', color: '#D69E2E', probability: 12.5 },
+          { label: '30% Offer on Spectical', color: '#38A169', probability: 12.5 },
+          { label: '10% On Branded Frames', color: '#319795', probability: 12.5 },
+          { label: 'Free Blue Ray Protection Coating', color: '#3182CE', probability: 12.5 },
+          { label: 'Old Frame Exchange Offer', color: '#805AD5', probability: 12.5 },
+          { label: '30% Offer in Drive Safe Lens', color: '#D53F8C', probability: 12.5 },
         ]);
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchCampaign();
+    return () => {
+      isMounted = false;
+    };
   }, [campaignId]);
 
   // Request OTP handler
@@ -319,7 +336,7 @@ const CustomerSpinPage: React.FC = () => {
                 winningIndex={winningIndex}
                 spinning={flowState === 'spinning'}
                 onSpinEnd={handleSpinEnd}
-                size={window.innerWidth < 400 ? 280 : 320}
+                size={typeof window !== 'undefined' && window.innerWidth < 400 ? 320 : typeof window !== 'undefined' && window.innerWidth < 640 ? 350 : 380}
               />
             </div>
 
