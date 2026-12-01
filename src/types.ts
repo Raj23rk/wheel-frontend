@@ -56,6 +56,7 @@ export interface Coupon {
   offer?: string | Offer;
   campaignId?: string | Campaign;
   campaign?: string | Campaign;
+  customerName?: string;
   customerEmail?: string;
   customerPhone?: string;
   spin?: string;
@@ -72,6 +73,7 @@ export interface Spin {
   _id: string;
   campaignId?: string | Campaign;
   campaign?: string | Campaign;
+  customerName?: string;
   customerEmail?: string;
   customerPhone?: string;
   offerId?: string | Offer;
@@ -81,6 +83,21 @@ export interface Spin {
   result?: string;
   segmentIndex?: number;
   createdAt: string;
+}
+
+export interface CustomerRegistration {
+  _id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  createdAt: string;
+  campaignId?: string | Campaign;
+  campaignName?: string;
+  hasSpun?: boolean;
+  prizeWon?: string;
+  wonPrize?: string;
+  couponCode?: string;
+  isRedeemed?: boolean;
 }
 
 export interface SpinResult {
@@ -126,6 +143,8 @@ export interface AdminLoginResponse {
 export interface AnalyticsData {
   totalSpins: number;
   totalCoupons: number;
+  totalRegisteredCustomers?: number;
+  totalRegistered?: number;
   redeemedCoupons: number;
   redemptionRate: string | number;
   topOffer?: {

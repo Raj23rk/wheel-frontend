@@ -6,11 +6,14 @@ import {
   FiRefreshCw,
   FiCheckCircle,
   FiClock,
+  FiUser,
+  FiPhone,
 } from 'react-icons/fi';
 import DataTable from '../../components/DataTable';
 import api, { extractList } from '../../api';
 import type { Spin, Campaign } from '../../types';
 import { formatDateTime } from '../../utils/helpers';
+import { getLocalCustomers } from '../../utils/customerStorage';
 
 const SpinsPage: React.FC = () => {
   const [spins, setSpins] = useState<Spin[]>([]);
@@ -23,10 +26,33 @@ const SpinsPage: React.FC = () => {
     setLoading(true);
     try {
       const [spinsRes, campaignsRes] = await Promise.all([
-        api.get('/admin/spins'),
-        api.get('/admin/campaigns'),
+        api.get('/admin/spins').catch(() => ({ data: [] })),
+        api.get('/admin/campaigns').catch(() => ({ data: [] })),
       ]);
-      setSpins(extractList<Spin>(spinsRes.data));
+      const list = extractList<Spin>(spinsRes.data);
+
+      // Merge local storage leads if any are missing
+      const localLeads = getLocalCustomers();
+      localLeads.forEach((lead) => {
+        const found = list.find((s: any) => s.customerPhone === lead.phone && (s.couponId?.code || s.coupon?.code) === lead.couponCode);
+        if (!found) {
+          list.push({
+            _id: lead._id,
+            customerName: lead.name,
+            customerPhone: lead.phone,
+            customerEmail: lead.email,
+            createdAt: lead.createdAt,
+            campaign: { name: lead.campaignName } as any,
+            result: lead.prizeWon,
+            coupon: { code: lead.couponCode, redeemed: lead.isRedeemed } as any,
+          });
+        }
+      });
+
+      // Sort newest first
+      list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+      setSpins(list);
       setCampaigns(extractList<Campaign>(campaignsRes.data));
     } catch (err) {
       console.error('Failed to load spins history', err);
@@ -40,12 +66,13 @@ const SpinsPage: React.FC = () => {
   }, []);
 
   const filteredSpins = spins.filter((s) => {
+    const nameMatch = (s.customerName || '').toLowerCase().includes(searchTerm.toLowerCase());
     const contact = s.customerEmail || s.customerPhone || '';
     const contactMatch = contact.toLowerCase().includes(searchTerm.toLowerCase());
     const resultMatch = (s.result || (s.offerId as any)?.name || '')
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
-    const matchesSearch = contactMatch || resultMatch;
+    const matchesSearch = nameMatch || contactMatch || resultMatch;
 
     if (!matchesSearch) return false;
 
@@ -59,17 +86,19 @@ const SpinsPage: React.FC = () => {
 
   const handleExportCSV = () => {
     if (filteredSpins.length === 0) return;
-    const headers = ['Date & Time', 'Customer', 'Campaign', 'Reward Won', 'Coupon Code'];
+    const headers = ['Date & Time', 'Customer Name', 'Mobile Number', 'Email', 'Campaign', 'Reward Won', 'Coupon Code'];
     const rows = filteredSpins.map((s) => [
       formatDateTime(s.createdAt),
-      s.customerEmail || (s.customerPhone ? `+91${s.customerPhone}` : '—'),
+      s.customerName || 'Customer',
+      s.customerPhone ? `+91 ${s.customerPhone}` : '—',
+      s.customerEmail || '—',
       (s.campaignId as any)?.name || (s.campaign as any)?.name || 'Campaign',
       s.result || (s.offerId as any)?.name || 'Offer',
       (s.couponId as any)?.code || (s.coupon as any)?.code || '—',
     ]);
 
     const csvContent =
-      'data:text/csv;charset=utf-8,' +
+      'data:text/csv;charset=utf-8,\uFEFF' +
       [headers.join(','), ...rows.map((e) => e.map((val) => `"${val}"`).join(','))].join('\n');
 
     const encodedUri = encodeURI(csvContent);
@@ -93,11 +122,17 @@ const SpinsPage: React.FC = () => {
     },
     {
       key: 'customer',
-      header: 'Customer',
+      header: 'Customer Details',
       render: (s: Spin) => (
-        <span className="font-mono font-semibold text-navy-900 text-xs">
-          {s.customerEmail || (s.customerPhone ? `+91 ${s.customerPhone}` : '—')}
-        </span>
+        <div className="space-y-0.5">
+          <div className="font-semibold text-gray-900 text-xs">
+            {s.customerName || 'Valued Customer'}
+          </div>
+          <div className="font-mono text-xs text-navy-800 flex items-center gap-1">
+            <FiPhone className="w-3 h-3 text-indigo-500" />
+            <span>{s.customerPhone ? `+91 ${s.customerPhone}` : s.customerEmail || '—'}</span>
+          </div>
+        </div>
       ),
     },
     {
@@ -181,7 +216,7 @@ const SpinsPage: React.FC = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by customer email or reward name..."
+            placeholder="Search by customer name, phone, email or reward..."
             className="input-field text-sm pl-10 py-2 bg-gray-50/50"
           />
         </div>

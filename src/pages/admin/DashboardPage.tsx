@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  FiUsers,
   FiTarget,
   FiGift,
   FiTag,
@@ -10,30 +11,75 @@ import {
   FiDisc,
   FiRefreshCw,
   FiEye,
-  FiClock,
+  FiPhone,
+  FiMail,
+  FiArrowRight,
 } from 'react-icons/fi';
 import StatsCard from '../../components/StatsCard';
 import DataTable from '../../components/DataTable';
 import api, { extractList } from '../../api';
-import type { AnalyticsData, Spin } from '../../types';
+import type { AnalyticsData, Spin, CustomerRegistration } from '../../types';
 import { formatDateTime } from '../../utils/helpers';
+import { getLocalCustomers } from '../../utils/customerStorage';
 
 const DashboardPage: React.FC = () => {
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [recentSpins, setRecentSpins] = useState<Spin[]>([]);
+  const [recentCustomers, setRecentCustomers] = useState<CustomerRegistration[]>([]);
+  const [totalCustomerCount, setTotalCustomerCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const [analyticsRes, spinsRes] = await Promise.all([
-        api.get<AnalyticsData>('/admin/analytics'),
-        api.get('/admin/spins'),
+        api.get<AnalyticsData>('/admin/analytics').catch(() => ({ data: null })),
+        api.get('/admin/spins').catch(() => ({ data: [] })),
       ]);
-      setAnalytics(analyticsRes.data);
-      setRecentSpins(extractList<Spin>(spinsRes.data).slice(0, 8)); // Top 8 recent spins
+
+      if (analyticsRes.data) {
+        setAnalytics(analyticsRes.data);
+      }
+
+      const spinsList = extractList<Spin>(spinsRes.data);
+      setRecentSpins(spinsList.slice(0, 6));
+
+      // Fetch customers from storage and API
+      const localLeads = getLocalCustomers();
+      let combinedLeads = [...localLeads];
+
+      // Convert spins with customer data
+      spinsList.forEach((s: any) => {
+        if (s.customerPhone || s.customerEmail || s.customerName) {
+          const already = combinedLeads.find(
+            (c) => c.phone === s.customerPhone && c.couponCode === (s.couponId?.code || s.coupon?.code)
+          );
+          if (!already) {
+            combinedLeads.push({
+              _id: s._id,
+              name: s.customerName || (s.couponId as any)?.customerName || 'Customer',
+              phone: s.customerPhone || '',
+              email: s.customerEmail || '',
+              createdAt: s.createdAt,
+              campaignName: (s.campaignId as any)?.name || 'Campaign',
+              prizeWon: s.result || (s.offerId as any)?.name || 'Prize',
+              couponCode: (s.couponId as any)?.code || (s.coupon as any)?.code || '',
+              isRedeemed: !!((s.couponId as any)?.redeemed || (s.coupon as any)?.redeemed),
+            });
+          }
+        }
+      });
+
+      // Sort newest first
+      combinedLeads.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+      setTotalCustomerCount(combinedLeads.length);
+      setRecentCustomers(combinedLeads.slice(0, 5));
     } catch (err) {
       console.error('Failed to load dashboard data', err);
+      const fallbackLeads = getLocalCustomers();
+      setTotalCustomerCount(fallbackLeads.length);
+      setRecentCustomers(fallbackLeads.slice(0, 5));
     } finally {
       setLoading(false);
     }
@@ -43,54 +89,89 @@ const DashboardPage: React.FC = () => {
     fetchData();
   }, []);
 
-  const spinColumns = [
+  const customerColumns = [
     {
-      key: 'createdAt',
-      header: 'Time',
-      render: (item: Spin) => (
-        <span className="text-xs text-gray-500">{formatDateTime(item.createdAt)}</span>
+      key: 'name',
+      header: 'Customer Name',
+      render: (item: CustomerRegistration) => (
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">
+            {(item.name || 'C').charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <span className="font-semibold text-gray-900 text-sm block">
+              {item.name || 'Customer'}
+            </span>
+            <span className="text-[11px] text-gray-400">
+              {formatDateTime(item.createdAt)}
+            </span>
+          </div>
+        </div>
       ),
     },
     {
-      key: 'customer',
-      header: 'Customer',
-      render: (item: Spin) => (
-        <span className="font-mono font-medium text-navy-800 text-xs">
-          {item.customerEmail || (item.customerPhone ? `+91 ${item.customerPhone}` : '—')}
-        </span>
-      ),
-    },
-    {
-      key: 'campaign',
-      header: 'Campaign',
-      render: (item: Spin) => (
-        <span className="text-sm text-gray-700 font-medium">
-          {(item.campaignId as any)?.name || (item.campaign as any)?.name || 'Campaign'}
-        </span>
-      ),
-    },
-    {
-      key: 'result',
-      header: 'Won Reward',
-      render: (item: Spin) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold-100 text-gold-800">
-          {item.result || (item.offerId as any)?.name || 'Offer'}
-        </span>
-      ),
-    },
-    {
-      key: 'coupon',
-      header: 'Coupon Code',
-      render: (item: Spin) => {
-        const code = (item.couponId as any)?.code || (item.coupon as any)?.code;
-        return code ? (
-          <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded text-gray-700 border">
-            {code}
+      key: 'phone',
+      header: 'Phone / WhatsApp',
+      render: (item: CustomerRegistration) => (
+        <div className="space-y-0.5">
+          <span className="font-mono text-xs font-bold text-navy-900 block">
+            {item.phone ? `+91 ${item.phone}` : '—'}
           </span>
-        ) : (
-          <span className="text-gray-400 text-xs">—</span>
-        );
-      },
+          {item.phone && (
+            <div className="flex items-center gap-1.5 text-[10px]">
+              <a
+                href={`tel:+91${item.phone.replace(/\D/g, '')}`}
+                className="text-indigo-600 hover:underline font-medium"
+              >
+                Call
+              </a>
+              <span className="text-gray-300">•</span>
+              <a
+                href={`https://wa.me/91${item.phone.replace(/\D/g, '')}?text=Hello%20${encodeURIComponent(item.name || 'Customer')},%20greetings%20from%20THE%20EYE%20LAND%20OPTICALS!`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-emerald-600 hover:underline font-medium"
+              >
+                WhatsApp
+              </a>
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'email',
+      header: 'Email Address',
+      render: (item: CustomerRegistration) => (
+        <span className="font-mono text-xs text-gray-700">
+          {item.email && !item.email.includes('@customer.eyeland') ? item.email : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'prizeWon',
+      header: 'Won Reward',
+      render: (item: CustomerRegistration) => (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold-100 text-gold-800">
+          {item.prizeWon || 'Store Offer'}
+        </span>
+      ),
+    },
+    {
+      key: 'couponCode',
+      header: 'Coupon Code',
+      render: (item: CustomerRegistration) => (
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded border text-gray-800 font-bold">
+            {item.couponCode || '—'}
+          </span>
+          {item.isRedeemed && (
+            <span className="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded font-medium">
+              Redeemed
+            </span>
+          )}
+        </div>
+      ),
     },
   ];
 
@@ -103,7 +184,7 @@ const DashboardPage: React.FC = () => {
             Store Performance Dashboard
           </h1>
           <p className="text-gray-500 text-sm">
-            Real-time analytics for THE EYE LAND OPTICALS promotional campaigns
+            Real-time analytics & registered customer leads for THE EYE LAND OPTICALS
           </p>
         </div>
 
@@ -116,10 +197,10 @@ const DashboardPage: React.FC = () => {
             <FiRefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <Link
-            to="/admin/campaigns"
+            to="/admin/customers"
             className="btn-primary inline-flex items-center gap-2 text-sm py-2.5 px-4"
           >
-            <FiPlus className="w-4 h-4" /> New Campaign
+            <FiUsers className="w-4 h-4" /> View All Registered Customers
           </Link>
         </div>
       </div>
@@ -127,18 +208,25 @@ const DashboardPage: React.FC = () => {
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <StatsCard
-          title="Total Lucky Spins"
-          value={analytics?.totalSpins ?? 0}
-          icon={<FiDisc className="w-6 h-6" />}
+          title="Total Registered People"
+          value={totalCustomerCount}
+          icon={<FiUsers className="w-6 h-6" />}
           color="bg-indigo-600"
-          subtitle="Total customer wheel engagements"
+          subtitle="Total verified customer leads"
+        />
+        <StatsCard
+          title="Lucky Spins Played"
+          value={analytics?.totalSpins ?? totalCustomerCount}
+          icon={<FiDisc className="w-6 h-6" />}
+          color="bg-purple-600"
+          subtitle="Wheel spin engagements"
         />
         <StatsCard
           title="Coupons Generated"
-          value={analytics?.totalCoupons ?? 0}
+          value={analytics?.totalCoupons ?? totalCustomerCount}
           icon={<FiTag className="w-6 h-6" />}
           color="bg-gold-500"
-          subtitle="Issued to verified customers"
+          subtitle="Issued to customers"
         />
         <StatsCard
           title="Coupons Redeemed"
@@ -147,19 +235,12 @@ const DashboardPage: React.FC = () => {
           color="bg-emerald-600"
           subtitle="Claimed at store billing counter"
         />
-        <StatsCard
-          title="Redemption Rate"
-          value={analytics?.redemptionRate ? `${analytics.redemptionRate}` : '0%'}
-          icon={<FiActivity className="w-6 h-6" />}
-          color="bg-amber-600"
-          subtitle="Conversion rate from spin to sale"
-        />
       </div>
 
-      {/* Middle section: Top performing offer & Quick actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Top Offer Highlight */}
-        <div className="card bg-gradient-to-br from-navy-800 to-navy-900 text-white p-6 rounded-2xl flex flex-col justify-between">
+      {/* Quick Action Navigation Bar */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Most Popular Reward */}
+        <div className="card bg-gradient-to-br from-navy-800 to-navy-900 text-white p-5 rounded-2xl flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-gold-400 uppercase tracking-wider">
@@ -167,94 +248,87 @@ const DashboardPage: React.FC = () => {
               </span>
               <FiGift className="w-6 h-6 text-gold-400" />
             </div>
-            <h3 className="text-xl font-bold mt-3 text-white">
-              {analytics?.topOffer?.name || 'No spin data yet'}
+            <h3 className="text-xl font-bold mt-2 text-white">
+              {analytics?.topOffer?.name || '30% Offer on Spectical'}
             </h3>
-            <p className="text-sm text-white/70 mt-1">
+            <p className="text-xs text-white/70 mt-1">
               {analytics?.topOffer
                 ? `Won ${analytics.topOffer.count} times by customers`
-                : 'Customer rewards will appear here once spins begin.'}
+                : 'Top picked prize by store customers'}
             </p>
           </div>
-
-          <div className="pt-4 mt-6 border-t border-white/10 flex items-center justify-between text-xs text-white/60">
-            <span>Campaign Activity: Active</span>
+          <div className="pt-3 mt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/60">
+            <span>Promotion Status: Active</span>
             <Link to="/admin/analytics" className="text-gold-400 hover:text-gold-300 font-medium">
-              View Detailed Breakdown →
+              View Analytics →
             </Link>
           </div>
         </div>
 
-        {/* Quick Management Shortcuts */}
-        <div className="card lg:col-span-2 p-6 rounded-2xl flex flex-col justify-between">
+        {/* Lead Capture Shortcut */}
+        <Link
+          to="/admin/customers"
+          className="card p-5 rounded-2xl border-2 border-indigo-100 hover:border-indigo-400 hover:shadow-lg transition-all group flex flex-col justify-between"
+        >
           <div>
-            <h3 className="text-base font-bold text-gray-900 mb-1">Quick Actions</h3>
-            <p className="text-xs text-gray-500 mb-4">Manage wheels, campaigns, and store checkout redemptions</p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Link
-                to="/admin/campaigns"
-                className="p-4 rounded-xl border border-gray-200 hover:border-gold-500 hover:shadow-md transition-all group bg-gray-50/50"
-              >
-                <FiTarget className="w-5 h-5 text-indigo-600 mb-2 group-hover:scale-110 transition-transform" />
-                <h4 className="font-semibold text-sm text-gray-900">Campaigns</h4>
-                <p className="text-xs text-gray-500 mt-0.5">Manage store promotions & QR codes</p>
-              </Link>
-
-              <Link
-                to="/admin/wheels"
-                className="p-4 rounded-xl border border-gray-200 hover:border-gold-500 hover:shadow-md transition-all group bg-gray-50/50"
-              >
-                <FiDisc className="w-5 h-5 text-gold-600 mb-2 group-hover:scale-110 transition-transform" />
-                <h4 className="font-semibold text-sm text-gray-900">Wheel Builder</h4>
-                <p className="text-xs text-gray-500 mt-0.5">Design segments & probabilities</p>
-              </Link>
-
-              <Link
-                to="/admin/coupons"
-                className="p-4 rounded-xl border border-gray-200 hover:border-gold-500 hover:shadow-md transition-all group bg-gray-50/50"
-              >
-                <FiTag className="w-5 h-5 text-emerald-600 mb-2 group-hover:scale-110 transition-transform" />
-                <h4 className="font-semibold text-sm text-gray-900">Cashier Redeem</h4>
-                <p className="text-xs text-gray-500 mt-0.5">Verify & redeem customer coupons</p>
-              </Link>
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+              <FiUsers className="w-5 h-5" />
             </div>
+            <h3 className="text-base font-bold text-gray-900">Registered Customer Contacts</h3>
+            <p className="text-xs text-gray-500 mt-1">
+              View full phone numbers, emails, export CSV, and connect on WhatsApp
+            </p>
           </div>
+          <span className="text-xs font-semibold text-indigo-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 mt-3">
+            Open Customer Contacts List <FiArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
 
-          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-            <span>Customer Spin Page:</span>
-            <a
-              href="/"
-              target="_blank"
-              rel="noreferrer"
-              className="text-indigo-600 hover:text-indigo-700 font-medium inline-flex items-center gap-1"
-            >
-              <FiEye className="w-3.5 h-3.5" /> Preview Live Customer Spin Page
-            </a>
+        {/* Store Cashier Redemption Shortcut */}
+        <Link
+          to="/admin/coupons"
+          className="card p-5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-400 hover:shadow-lg transition-all group flex flex-col justify-between"
+        >
+          <div>
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+              <FiCheckCircle className="w-5 h-5" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Cashier Billing Redeem</h3>
+            <p className="text-xs text-gray-500 mt-1">
+              Verify customer vouchers and mark coupons redeemed at store checkout
+            </p>
           </div>
-        </div>
+          <span className="text-xs font-semibold text-emerald-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 mt-3">
+            Go to Coupon Cashier Desk <FiArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
       </div>
 
-      {/* Recent Spins Table */}
+      {/* Recent Registered Customers Section */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Live Customer Activity</h2>
-            <p className="text-xs text-gray-500">Latest spin logs & awarded coupon codes</p>
+            <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <FiUsers className="w-5 h-5 text-indigo-600" />
+              <span>Latest Customer Registrations & Contact Details</span>
+            </h2>
+            <p className="text-xs text-gray-500">
+              Recent customers who completed the registration form and played the lucky wheel
+            </p>
           </div>
           <Link
-            to="/admin/spins"
-            className="text-xs font-semibold text-gold-600 hover:text-gold-700"
+            to="/admin/customers"
+            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
           >
-            View All Spins →
+            View All ({totalCustomerCount}) →
           </Link>
         </div>
 
         <DataTable
-          columns={spinColumns}
-          data={recentSpins}
+          columns={customerColumns}
+          data={recentCustomers}
           loading={loading}
-          emptyMessage="No customer spins recorded yet. Share campaign QR codes in-store to get started!"
+          emptyMessage="No customer registrations recorded yet. Share the landing page or QR code in-store to collect customer leads!"
           keyExtractor={(item) => item._id}
         />
       </div>

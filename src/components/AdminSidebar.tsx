@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   FiHome,
+  FiUsers,
   FiTarget,
   FiGift,
   FiDisc,
@@ -15,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { to: '/admin', icon: <FiHome className="w-5 h-5" />, label: 'Dashboard', end: true },
+  { to: '/admin/customers', icon: <FiUsers className="w-5 h-5" />, label: 'Registered Customers' },
   { to: '/admin/campaigns', icon: <FiTarget className="w-5 h-5" />, label: 'Campaigns' },
   { to: '/admin/offers', icon: <FiGift className="w-5 h-5" />, label: 'Offers' },
   { to: '/admin/wheels', icon: <FiDisc className="w-5 h-5" />, label: 'Wheels' },
