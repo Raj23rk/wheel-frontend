@@ -75,12 +75,12 @@ const HERO_SLIDES = [
     ctaSecondary: 'View Photo Gallery',
   },
   {
-    image: '/images/shop-frames.jpg',
+    image: '/images/eye-testing.jpg',
     tagTamil: 'இலவச கண் பரிசோதனை',
-    tagEn: 'Advanced Vision Care & Frame Collection',
+    tagEn: 'AR-9 Computerized Eye Clinic',
     titleTamil: 'கம்ப்யூட்டரைஸ்டு கண் பரிசோதனை',
     sloganTamil: '0-Error Computerized Precision Eye Testing',
-    titleEn: 'Japanese Auto-Refractometer Eye Testing',
+    titleEn: 'Japanese Auto-Refractometer (AR-9) Eye Testing',
     description: 'முழுமையான அதிநவீன கணினி கண் பரிசோதனை முற்றிலும் இலவசம். உங்கள் கண்களின் ஆரோக்கியம் எங்கள் பெருமை.',
     ctaPrimary: 'Book Free Test & Spin',
     ctaSecondary: 'Store Location on Map',
@@ -119,10 +119,10 @@ const GALLERY_PHOTOS = [
     subtitle: 'Wide range of lightweight, classic & designer frames',
   },
   {
-    url: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=800&q=80',
+    url: '/images/eye-testing.jpg',
     category: 'Clinic',
-    title: 'Computerized Eye Clinic',
-    subtitle: 'Free 10-Minute Japanese auto-refractometer test',
+    title: 'AR-9 Computerized Eye Testing',
+    subtitle: 'Free 10-Minute Japanese auto-refractometer eye checkup',
   },
   {
     url: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80',
@@ -427,7 +427,16 @@ const CustomerLandingPage: React.FC = () => {
     : GALLERY_PHOTOS.filter((p) => p.category === galleryFilter);
 
   return (
-    <div className="min-h-screen bg-[#0b1322] text-white flex flex-col justify-between font-body relative overflow-x-hidden selection:bg-sky-400 selection:text-white">
+    <div className="min-h-screen bg-gradient-to-b from-[#060c17] via-[#0a1426] to-[#060c17] text-white flex flex-col justify-between font-body relative overflow-x-hidden selection:bg-sky-400 selection:text-white">
+      {/* Premium Ambient Luxury Orbs */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-sky-500/15 blur-3xl animate-ambient-orb" />
+        <div
+          className="absolute top-1/2 -right-24 w-96 h-96 rounded-full bg-[#e6b94d]/10 blur-3xl animate-ambient-orb"
+          style={{ animationDelay: '3.5s' }}
+        />
+      </div>
+
       {/* Snowfall Overlay (Christmas Celebration Mode) */}
       <SnowfallOverlay enabled={christmasMode} />
 
@@ -526,51 +535,51 @@ const CustomerLandingPage: React.FC = () => {
       {/* 2. MAIN HEADER NAVBAR (WHITE & LIGHT BLUE THEME)                          */}
       {/* ========================================================================= */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-md">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           {/* Logo & Bilingual Slogan */}
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-400 via-sky-500 to-blue-600 p-0.5 shadow-md group-hover:scale-105 transition-transform flex items-center justify-center">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0 lg:shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-400 via-sky-500 to-blue-600 p-0.5 shadow-md group-hover:scale-105 transition-transform flex items-center justify-center">
               <div className="w-full h-full bg-white rounded-[10px] sm:rounded-[14px] flex items-center justify-center text-sky-500">
                 <FiEye className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
               </div>
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="font-display font-black text-sm sm:text-lg tracking-wide text-slate-900 truncate">
+              <div className="flex items-center gap-2">
+                <span className="font-display font-black text-sm sm:text-base xl:text-lg tracking-wide text-slate-900 truncate lg:whitespace-nowrap">
                   தி ஐ லேண்ட் ஆப்டிகல்ஸ்
                 </span>
-                <span className="hidden md:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-300 shrink-0">
+                <span className="hidden 2xl:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-300 shrink-0">
                   RAJAPALAYAM
                 </span>
               </div>
-              <p className="text-[10px] sm:text-[11px] text-sky-600 font-bold tracking-wide truncate">
+              <p className="text-[10px] sm:text-[11px] text-sky-600 font-bold tracking-wide truncate lg:whitespace-nowrap">
                 (விழிக்கு ஒரு புதிய வழி) • THE EYE LAND OPTICALS
               </p>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 text-xs sm:text-sm font-semibold text-slate-700">
-            <a href="#hero-slider" className="hover:text-sky-600 transition-colors">
+          {/* Desktop Navigation Links (Single-Line, Never Wraps) */}
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-semibold text-slate-700 whitespace-nowrap">
+            <a href="#hero-slider" className="hover:text-sky-600 transition-colors whitespace-nowrap">
               Home
             </a>
-            <a href="#offers-list" className="hover:text-sky-600 transition-colors">
+            <a href="#offers-list" className="hover:text-sky-600 transition-colors whitespace-nowrap">
               Offers
             </a>
-            <a href="#shop-photos" className="hover:text-sky-600 transition-colors">
-              Gallery &amp; Store
+            <a href="#shop-photos" className="hover:text-sky-600 transition-colors whitespace-nowrap">
+              Gallery
             </a>
             <a
               href="#spin-section"
-              className="text-sky-600 hover:text-sky-700 font-bold bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 transition-colors"
+              className="text-sky-600 hover:text-sky-700 font-bold bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 transition-colors whitespace-nowrap"
             >
-              Spin &amp; Win Wheel
+              Spin &amp; Win
             </a>
-            <a href="#reviews-section" className="hover:text-sky-600 transition-colors">
+            <a href="#reviews-section" className="hover:text-sky-600 transition-colors whitespace-nowrap">
               Reviews
             </a>
-            <a href="#location-footer" className="hover:text-sky-600 transition-colors">
-              Location &amp; Map
+            <a href="#location-footer" className="hover:text-sky-600 transition-colors whitespace-nowrap">
+              Location
             </a>
           </nav>
 
@@ -578,7 +587,7 @@ const CustomerLandingPage: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={scrollToForm}
-              className="bg-gradient-to-r from-sky-500 via-sky-600 to-blue-600 text-white font-black text-[11px] sm:text-sm py-2 px-3 sm:py-2.5 sm:px-5 rounded-xl shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
+              className="bg-gradient-to-r from-sky-500 via-sky-600 to-blue-600 text-white font-black text-[11px] sm:text-xs xl:text-sm py-2 px-3 sm:py-2.5 sm:px-4 xl:px-5 rounded-xl shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
             >
               <FiGift className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>Spin &amp; Win</span>
@@ -586,7 +595,7 @@ const CustomerLandingPage: React.FC = () => {
             </button>
             <Link
               to="/admin/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200 transition-colors"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200 transition-colors whitespace-nowrap"
               title="Admin & Staff Portal"
             >
               <FiLock className="w-3.5 h-3.5 text-sky-600" />
@@ -738,18 +747,18 @@ const CustomerLandingPage: React.FC = () => {
       </section>
 
       {/* ========================================================================= */}
-      {/* 4. OFFICIAL OFFERS HIGHLIGHT BANNER                                        */}
+      {/* 4. OFFICIAL OFFERS HIGHLIGHT BANNER (PREMIUM ANIMATED)                    */}
       {/* ========================================================================= */}
-      <section id="offers-list" className="bg-[#101b2d] border-y border-[#1c2e47] py-8 px-4 sm:px-6">
+      <section id="offers-list" className="relative bg-gradient-to-b from-[#0c1729] to-[#08101e] border-y border-sky-500/20 py-10 sm:py-12 px-4 sm:px-6 z-10">
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#e6b94d]">
-              Exclusive In-Store Lucky Draw Prizes
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-300 bg-sky-500/10 px-3.5 py-1 rounded-full border border-sky-400/30 animate-float-gentle">
+              ✨ Exclusive In-Store Lucky Draw Prizes
             </span>
-            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-white">
-              Wheel Spin Rewards & Festival Offers
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-black text-white">
+              Wheel Spin Rewards &amp; Festival Offers
             </h2>
-            <p className="text-xs sm:text-sm text-[#8ca8ca] max-w-xl mx-auto">
+            <p className="text-xs sm:text-sm text-[#95b3d6] max-w-xl mx-auto">
               சுழற்றி இந்த 8 பிரம்மாண்ட சலுகைகளில் ஒன்றை இலவசமாக வெல்லுங்கள்!
             </p>
           </div>
@@ -758,19 +767,20 @@ const CustomerLandingPage: React.FC = () => {
             {OFFICIAL_OFFERS.map((offer, idx) => (
               <div
                 key={idx}
-                className="bg-[#17253a] border border-[#2b4163] hover:border-[#e6b94d] p-4 rounded-2xl shadow-md transition-all group flex flex-col justify-between"
+                onClick={scrollToForm}
+                className="premium-card cursor-pointer bg-gradient-to-br from-[#132238] to-[#0d192b] border border-sky-400/25 hover:border-sky-400 p-4 rounded-2xl shadow-lg group flex flex-col justify-between"
               >
-                <div className="space-y-1">
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#e6b94d]/15 text-[#e6b94d]">
+                <div className="space-y-1.5">
+                  <span className="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
                     Offer #{idx + 1}
                   </span>
                   <h3 className="font-bold text-sm sm:text-base text-white group-hover:text-[#ffd466] transition-colors">
                     {offer.label}
                   </h3>
                 </div>
-                <div className="pt-3 flex items-center justify-between text-xs text-[#7d99bd]">
+                <div className="pt-3 flex items-center justify-between text-xs text-[#89a7cc]">
                   <span>Guaranteed Prize</span>
-                  <span className="text-[#e6b94d] font-bold">100% Win →</span>
+                  <span className="text-[#ffd466] font-bold group-hover:translate-x-1 transition-transform">100% Win →</span>
                 </div>
               </div>
             ))}
@@ -819,24 +829,24 @@ const CustomerLandingPage: React.FC = () => {
           {filteredPhotos.map((photo, i) => (
             <div
               key={i}
-              className="bg-[#142236] rounded-2xl overflow-hidden border border-[#253956] shadow-xl group hover:border-[#e6b94d] transition-all"
+              className="premium-card bg-gradient-to-br from-[#132238] to-[#0d1829] rounded-2xl overflow-hidden border border-sky-400/25 hover:border-sky-400 shadow-xl group"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-[#0c1624]">
                 <img
                   src={photo.url}
                   alt={photo.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0e1726] via-transparent to-transparent opacity-80" />
-                <span className="absolute top-3 left-3 bg-[#e6b94d] text-[#0b1322] text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#091221] via-transparent to-transparent opacity-80" />
+                <span className="absolute top-3 left-3 bg-gradient-to-r from-sky-400 to-sky-500 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow">
                   {photo.category}
                 </span>
               </div>
               <div className="p-4 space-y-1">
-                <h3 className="font-bold text-white text-base group-hover:text-[#ffd466] transition-colors">
+                <h3 className="font-bold text-white text-base group-hover:text-sky-300 transition-colors">
                   {photo.title}
                 </h3>
-                <p className="text-xs text-[#829dbf]">
+                <p className="text-xs text-[#89a7cc]">
                   {photo.subtitle}
                 </p>
               </div>
@@ -1172,7 +1182,7 @@ const CustomerLandingPage: React.FC = () => {
                     <FiNavigation className="w-4 h-4" /> Get Directions
                   </a>
                   <a
-                    href="tel:+919840012345"
+                    href="tel:+918090909433"
                     className="bg-[#1e324c] hover:bg-[#284163] text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors border border-[#354f73]"
                   >
                     <FiPhone className="w-4 h-4 text-[#e6b94d]" /> Call Store
@@ -1216,7 +1226,7 @@ const CustomerLandingPage: React.FC = () => {
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="bg-[#142236] p-5 rounded-2xl border border-[#253956] shadow-lg flex flex-col justify-between space-y-3 hover:border-[#e6b94d]/60 transition-all"
+              className="premium-card bg-gradient-to-br from-[#132238] to-[#0d1829] p-5 rounded-2xl border border-sky-400/25 hover:border-sky-400 shadow-lg flex flex-col justify-between space-y-3"
             >
               <div className="space-y-2">
                 {/* Stars */}
