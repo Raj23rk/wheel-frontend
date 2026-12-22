@@ -21,7 +21,7 @@ import {
 } from '../../utils/qrDownload';
 
 const STORE_ADDRESS_TAMIL = "174, கே.எஸ்.ஆர்' காம்ப்ளக்ஸ் (ஜெயராம் மில்லுக்கு எதிரில்) ஆர்.ஆர்.நகர் பேருந்து நிறுத்தம், சத்திரப்பட்டி மெயின் ரோடு, இராஜபாளையம் - 626117";
-const GOOGLE_MAPS_LINK = "https://maps.google.com/?q=9.427409990650567,77.57454677502366";
+const GOOGLE_MAPS_LINK = "https://www.google.com/maps/dir/?api=1&destination=9.427358290650817,77.5746282750235";
 
 const CustomerQrLandingPage: React.FC = () => {
   const { campaignId } = useParams<{ campaignId?: string }>();
@@ -241,7 +241,7 @@ const CustomerQrLandingPage: React.FC = () => {
         {/* Embedded Map in Kiosk */}
         <div className="max-w-xl mx-auto rounded-xl overflow-hidden border border-[#384f70] shadow-md aspect-[16/6] bg-[#121c2a]">
           <iframe
-            src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3935.931492819243!2d77.57454677502366!3d9.427409990650567!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zOcKwMjUnMzguNyJOIDc3wrAzNCczNy42IkU!5e0!3m2!1sen!2sin!4v1793880001027!5m2!1sen!2sin"
+            src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3935.9320825152895!2d77.5746282750235!3d9.427358290650817!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zOcKwMjUnMzguNSJOIDc3wrAzNCczNy45IkU!5e0!3m2!1sen!2sin!4v1797928658382!5m2!1sen!2sin"
             width="100%"
             height="100%"
             style={{ border: 0 }}

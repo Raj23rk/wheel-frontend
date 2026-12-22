@@ -10,13 +10,14 @@ import {
   FiActivity,
   FiList,
   FiLogOut,
-  FiEye,
+  FiImage,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { to: '/admin', icon: <FiHome className="w-5 h-5" />, label: 'Dashboard', end: true },
   { to: '/admin/customers', icon: <FiUsers className="w-5 h-5" />, label: 'Registered Customers' },
+  { to: '/admin/gallery', icon: <FiImage className="w-5 h-5" />, label: 'Website Photos' },
   { to: '/admin/campaigns', icon: <FiTarget className="w-5 h-5" />, label: 'Campaigns' },
   { to: '/admin/offers', icon: <FiGift className="w-5 h-5" />, label: 'Offers' },
   { to: '/admin/wheels', icon: <FiDisc className="w-5 h-5" />, label: 'Wheels' },
@@ -39,8 +40,8 @@ const AdminSidebar: React.FC = () => {
       {/* Brand */}
       <div className="px-6 py-5 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gold-500 rounded-xl flex items-center justify-center">
-            <FiEye className="w-6 h-6 text-white" />
+          <div className="w-12 h-10 bg-white rounded-xl flex items-center justify-center p-1 overflow-hidden shrink-0">
+            <img src="/images/tel-logo.jpg" alt="TEL Logo" className="w-full h-full object-contain" />
           </div>
           <div>
             <h1 className="font-display font-bold text-sm leading-tight">THE EYE LAND OPTICALS</h1>

@@ -32,6 +32,8 @@ import type { WheelSegment, SpinResult, Campaign } from '../../types';
 import { getRandomConfettiColor } from '../../utils/helpers';
 import { saveCustomerRegistration } from '../../utils/customerStorage';
 import { getLocalReviews, addCustomerReview, CustomerReview } from '../../utils/reviewStorage';
+import { getGalleryPhotos, saveGalleryPhotos, GalleryPhotoItem } from '../../utils/galleryStorage';
+import { getLocalOffers } from '../../utils/offerStorage';
 import {
   SnowfallOverlay,
   ChristmasGarland,
@@ -140,7 +142,7 @@ const GALLERY_PHOTOS = [
 
 const STORE_ADDRESS_TAMIL = "174, கே.எஸ்.ஆர்' காம்ப்ளக்ஸ் (ஜெயராம் மில்லுக்கு எதிரில்) ஆர்.ஆர்.நகர் பேருந்து நிறுத்தம், சத்திரப்பட்டி மெயின் ரோடு, இராஜபாளையம் - 626117";
 const STORE_ADDRESS_EN = "174, K.S.R Complex (Opp. Jayaram Mill), R.R. Nagar Bus Stop, Chathirapatti Main Road, Rajapalayam - 626117";
-const GOOGLE_MAPS_LINK = "https://maps.google.com/?q=9.427409990650567,77.57454677502366";
+const GOOGLE_MAPS_LINK = "https://www.google.com/maps/dir/?api=1&destination=9.427358290650817,77.5746282750235";
 
 const CustomerLandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -154,8 +156,9 @@ const CustomerLandingPage: React.FC = () => {
   const [christmasMode, setChristmasMode] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Gallery Filter State
+  // Gallery Filter & Dynamic Photos State (managed from Admin -> Website Photos)
   const [galleryFilter, setGalleryFilter] = useState<'All' | 'Showroom' | 'Sunglasses' | 'Clinic'>('All');
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhotoItem[]>(() => getGalleryPhotos());
 
   // Customer Reviews State
   const [reviews, setReviews] = useState<CustomerReview[]>([]);
@@ -194,9 +197,22 @@ const CustomerLandingPage: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Load reviews & active campaign wheel segments on mount
+  // Load reviews, gallery photos, & active offers/wheel segments on mount
   useEffect(() => {
     setReviews(getLocalReviews());
+    setGalleryPhotos(getGalleryPhotos());
+
+    const localOffers = getLocalOffers().filter((o) => o.isActive !== false);
+    if (localOffers.length > 0) {
+      setSegments(
+        localOffers.map((o, idx) => ({
+          label: o.name,
+          color: o.color || OFFICIAL_OFFERS[idx % OFFICIAL_OFFERS.length].color,
+          probability: 100 / localOffers.length,
+          offerId: o._id,
+        })),
+      );
+    }
 
     const loadCampaignSegments = async () => {
       try {
@@ -221,6 +237,27 @@ const CustomerLandingPage: React.FC = () => {
       }
     };
 
+    const loadPublicGallery = async () => {
+      try {
+        const res = await api.get('/gallery/public');
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          const normalized: GalleryPhotoItem[] = res.data.map((p: any) => ({
+            id: p._id || p.id || `gal-${Date.now()}`,
+            url: p.url,
+            category: p.category || 'Showroom',
+            title: p.title,
+            subtitle: p.subtitle || '',
+            createdAt: p.createdAt,
+          }));
+          setGalleryPhotos(normalized);
+          saveGalleryPhotos(normalized);
+        }
+      } catch {
+        // Keep localStorage gallery fallback when backend is offline
+      }
+    };
+
+    loadPublicGallery();
     loadCampaignSegments();
   }, [activeCampaignId]);
 
@@ -423,8 +460,8 @@ const CustomerLandingPage: React.FC = () => {
   };
 
   const filteredPhotos = galleryFilter === 'All'
-    ? GALLERY_PHOTOS
-    : GALLERY_PHOTOS.filter((p) => p.category === galleryFilter);
+    ? galleryPhotos
+    : galleryPhotos.filter((p) => p.category === galleryFilter);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#060c17] via-[#0a1426] to-[#060c17] text-white flex flex-col justify-between font-body relative overflow-x-hidden selection:bg-sky-400 selection:text-white">
@@ -538,10 +575,12 @@ const CustomerLandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           {/* Logo & Bilingual Slogan */}
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0 lg:shrink-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-400 via-sky-500 to-blue-600 p-0.5 shadow-md group-hover:scale-105 transition-transform flex items-center justify-center">
-              <div className="w-full h-full bg-white rounded-[10px] sm:rounded-[14px] flex items-center justify-center text-sky-500">
-                <FiEye className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
-              </div>
+            <div className="w-14 h-10 sm:w-16 sm:h-11 shrink-0 rounded-xl bg-white border border-sky-200 p-1 shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center overflow-hidden">
+              <img
+                src="/images/tel-logo.jpg"
+                alt="THE EYE LAND Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -764,7 +803,7 @@ const CustomerLandingPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            {OFFICIAL_OFFERS.map((offer, idx) => (
+            {segments.map((offer, idx) => (
               <div
                 key={idx}
                 onClick={scrollToForm}
@@ -1407,11 +1446,11 @@ const CustomerLandingPage: React.FC = () => {
                     <span>Get Directions on Google Maps</span>
                   </a>
                   <a
-                    href="tel:+919840012345"
+                    href="tel:+918090909433"
                     className="inline-flex items-center gap-1.5 bg-[#1b2b40] hover:bg-[#253956] text-white font-semibold text-xs py-2 px-4 rounded-xl border border-[#354f73] transition-all"
                   >
                     <FiPhone className="w-3.5 h-3.5 text-[#e6b94d]" />
-                    <span>Call: +91 98400 12345</span>
+                    <span>Call: +91 80909 09433</span>
                   </a>
                 </div>
               </div>
@@ -1446,7 +1485,7 @@ const CustomerLandingPage: React.FC = () => {
 
               <div className="rounded-2xl overflow-hidden border-2 border-[#2b4163] shadow-2xl bg-[#101b2a] aspect-[16/10] w-full">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3935.931492819243!2d77.57454677502366!3d9.427409990650567!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zOcKwMjUnMzguNyJOIDc3wrAzNCczNy42IkU!5e0!3m2!1sen!2sin!4v1793880001027!5m2!1sen!2sin"
+                  src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3935.9320825152895!2d77.5746282750235!3d9.427358290650817!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zOcKwMjUnMzguNSJOIDc3wrAzNCczNy45IkU!5e0!3m2!1sen!2sin!4v1797928658382!5m2!1sen!2sin"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}

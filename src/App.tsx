@@ -11,6 +11,7 @@ import CustomerResultPage from './pages/customer/CustomerResultPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import DashboardPage from './pages/admin/DashboardPage';
 import CustomersPage from './pages/admin/CustomersPage';
+import GalleryPage from './pages/admin/GalleryPage';
 import CampaignsPage from './pages/admin/CampaignsPage';
 import WheelsPage from './pages/admin/WheelsPage';
 import OffersPage from './pages/admin/OffersPage';
@@ -42,6 +43,7 @@ function App() {
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="customers" element={<CustomersPage />} />
+        <Route path="gallery" element={<GalleryPage />} />
         <Route path="campaigns" element={<CampaignsPage />} />
         <Route path="wheels" element={<WheelsPage />} />
         <Route path="offers" element={<OffersPage />} />
