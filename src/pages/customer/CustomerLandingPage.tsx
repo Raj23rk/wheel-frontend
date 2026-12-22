@@ -1477,20 +1477,21 @@ const CustomerLandingPage: React.FC = () => {
                   href={GOOGLE_MAPS_LINK}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs text-indigo-300 hover:text-white underline"
+                  className="inline-flex items-center gap-1 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 hover:text-white px-2.5 py-1 rounded-lg border border-sky-400/30 transition-colors"
                 >
-                  Open in Google Maps App ↗
+                  <FiNavigation className="w-3 h-3" />
+                  <span>Get Directions ↗</span>
                 </a>
               </div>
 
               <div className="rounded-2xl overflow-hidden border-2 border-[#2b4163] shadow-2xl bg-[#101b2a] aspect-[16/10] w-full">
                 <iframe
+                  key="eyeland-map-9.427358-77.574628"
                   src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3935.9320825152895!2d77.5746282750235!3d9.427358290650817!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zOcKwMjUnMzguNSJOIDc3wrAzNCczNy45IkU!5e0!3m2!1sen!2sin!4v1797928658382!5m2!1sen!2sin"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
                   allowFullScreen
-                  loading="lazy"
                   referrerPolicy="strict-origin-when-cross-origin"
                   title="THE EYE LAND OPTICALS Rajapalayam Location"
                   className="w-full h-full block"
