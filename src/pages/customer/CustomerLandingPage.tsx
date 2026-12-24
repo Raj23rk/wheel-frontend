@@ -142,7 +142,7 @@ const GALLERY_PHOTOS = [
 
 const STORE_ADDRESS_TAMIL = "174, கே.எஸ்.ஆர்' காம்ப்ளக்ஸ் (ஜெயராம் மில்லுக்கு எதிரில்) ஆர்.ஆர்.நகர் பேருந்து நிறுத்தம், சத்திரப்பட்டி மெயின் ரோடு, இராஜபாளையம் - 626117";
 const STORE_ADDRESS_EN = "174, K.S.R Complex (Opp. Jayaram Mill), R.R. Nagar Bus Stop, Chathirapatti Main Road, Rajapalayam - 626117";
-const GOOGLE_MAPS_LINK = "https://www.google.com/maps/dir/?api=1&destination=9.427358290650817,77.5746282750235";
+const GOOGLE_MAPS_LINK = "https://www.google.com/maps/dir/?api=1&destination=THE+EYE+LAND+OPTICALS,Rajapalayam+626117";
 
 const CustomerLandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -382,16 +382,40 @@ const CustomerLandingPage: React.FC = () => {
       const selected = segments[randIndex];
       const randomCode = 'EYELAND-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
+      // Match exact discountType & discountValue from Admin/Local Offers or label
+      const matchedLocal = getLocalOffers().find(
+        (o) => o.name.trim().toLowerCase() === selected.label.trim().toLowerCase(),
+      );
+      const labelLower = selected.label.toLowerCase();
+      const pctMatch = selected.label.match(/(\d+)\s*%/);
+
+      let resolvedDiscountType: 'percentage' | 'fixed' | 'freebie' | 'tryAgain' =
+        matchedLocal?.discountType || 'freebie';
+      let resolvedDiscountValue = matchedLocal?.discountValue ?? 0;
+
+      if (!matchedLocal) {
+        if (pctMatch) {
+          resolvedDiscountType = 'percentage';
+          resolvedDiscountValue = parseInt(pctMatch[1], 10);
+        } else if (labelLower.includes('exchange')) {
+          resolvedDiscountType = 'fixed';
+          resolvedDiscountValue = 300;
+        } else {
+          resolvedDiscountType = 'freebie';
+          resolvedDiscountValue = 0;
+        }
+      }
+
       const fallbackResult: SpinResult = {
         success: true,
         segmentIndex: randIndex,
         spinId: `spin-${Date.now()}`,
         result: {
           offerName: selected.label,
-          discountType: 'percentage',
-          discountValue: 30,
-          description: `Exclusive In-Store Customer Voucher: ${selected.label}`,
-          terms: 'Valid at THE EYE LAND OPTICALS, Rajapalayam branch for prescription lenses, frames & sunglasses.',
+          discountType: resolvedDiscountType,
+          discountValue: resolvedDiscountValue,
+          description: matchedLocal?.description || `Exclusive In-Store Customer Voucher: ${selected.label}`,
+          terms: matchedLocal?.terms || 'Valid at THE EYE LAND OPTICALS, Rajapalayam branch for prescription lenses, frames & sunglasses.',
           segmentLabel: selected.label,
           segmentColor: selected.color,
         },
@@ -1411,8 +1435,12 @@ const CustomerLandingPage: React.FC = () => {
             {/* Store Information */}
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#e6b94d] text-[#0b1322] flex items-center justify-center font-bold">
-                  <FiEye className="w-6 h-6" />
+                <div className="w-14 h-11 rounded-xl bg-white border border-sky-200 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-md">
+                  <img
+                    src="/images/tel-logo.jpg"
+                    alt="THE EYE LAND Logo"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="font-display font-black text-lg text-white">
@@ -1486,8 +1514,8 @@ const CustomerLandingPage: React.FC = () => {
 
               <div className="rounded-2xl overflow-hidden border-2 border-[#2b4163] shadow-2xl bg-[#101b2a] aspect-[16/10] w-full">
                 <iframe
-                  key="eyeland-map-9.427358-77.574628"
-                  src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3935.9320825152895!2d77.5746282750235!3d9.427358290650817!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zOcKwMjUnMzguNSJOIDc3wrAzNCczNy45IkU!5e0!3m2!1sen!2sin!4v1797928658382!5m2!1sen!2sin"
+                  key="eyeland-map-place"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d125949.87811113012!2d77.42460250854495!3d9.427217272075627!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06c300617360d3%3A0x2a8b1d76106ffa41!2sTHE%20EYE%20LAND%20OPTICALS!5e0!3m2!1sen!2sin!4v1798079697111!5m2!1sen!2sin"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}

@@ -41,8 +41,12 @@ const AdminLoginPage: React.FC = () => {
       <div className="glass-card max-w-md w-full p-8 space-y-6 shadow-2xl border-white/20">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 bg-gold-500 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-gold-500/30">
-            <FiEye className="w-8 h-8 text-white" />
+          <div className="w-20 h-14 bg-white rounded-2xl flex items-center justify-center mx-auto shadow-lg p-1.5 overflow-hidden">
+            <img
+              src="/images/tel-logo.jpg"
+              alt="THE EYE LAND Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-2xl font-display font-bold text-white tracking-wide">
             THE EYE LAND OPTICALS
