@@ -20,7 +20,7 @@ const api = axios.create({
 
 // Request interceptor to attach admin token
 api.interceptors.request.use((config) => {
-  const adminToken = localStorage.getItem('adminToken');
+  const adminToken = sessionStorage.getItem('adminToken');
   const otpToken = sessionStorage.getItem('otpToken');
 
   if (config.url?.startsWith('/admin') && adminToken) {
@@ -39,8 +39,8 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       const url = error.config?.url || '';
       if (url.startsWith('/admin')) {
-        localStorage.removeItem('adminToken');
-        localStorage.removeItem('adminUser');
+        sessionStorage.removeItem('adminToken');
+        sessionStorage.removeItem('adminUser');
         if (!window.location.pathname.includes('/admin/login')) {
           window.location.href = '/admin/login';
         }

@@ -32,32 +32,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('adminToken');
-    const savedUser = localStorage.getItem('adminUser');
-    if (savedToken && savedUser) {
+    // Clean up any legacy localStorage admin session
+    localStorage.removeItem('adminToken');
+    localStorage.removeItem('adminUser');
+
+    const savedToken = sessionStorage.getItem('adminToken');
+    const savedUser = sessionStorage.getItem('adminUser');
+    if (savedToken && savedToken !== 'undefined' && savedToken !== 'null' && savedUser) {
       try {
         setToken(savedToken);
         setAdmin(JSON.parse(savedUser));
       } catch {
-        localStorage.removeItem('adminToken');
-        localStorage.removeItem('adminUser');
+        sessionStorage.removeItem('adminToken');
+        sessionStorage.removeItem('adminUser');
       }
+    } else {
+      sessionStorage.removeItem('adminToken');
+      sessionStorage.removeItem('adminUser');
     }
     setLoading(false);
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const res = await api.post<AdminLoginResponse>('/admin/auth/login', { email, password });
-    const { token: newToken, admin: newAdmin } = res.data;
+    const res = await api.post<AdminLoginResponse | any>('/admin/auth/login', { email, password });
+    const data = res.data as any;
+    const newToken = data?.access_token || data?.token;
+    if (!newToken) {
+      throw new Error('Invalid login response from server');
+    }
+    const rawAdmin = data?.admin || {};
+    const newAdmin: AdminUser = {
+      _id: rawAdmin._id || rawAdmin.id || '',
+      email: rawAdmin.email || email,
+      name: rawAdmin.name || 'Admin',
+    };
     setToken(newToken);
     setAdmin(newAdmin);
-    localStorage.setItem('adminToken', newToken);
-    localStorage.setItem('adminUser', JSON.stringify(newAdmin));
+    sessionStorage.setItem('adminToken', newToken);
+    sessionStorage.setItem('adminUser', JSON.stringify(newAdmin));
   }, []);
 
   const logout = useCallback(() => {
     setToken(null);
     setAdmin(null);
+    sessionStorage.removeItem('adminToken');
+    sessionStorage.removeItem('adminUser');
     localStorage.removeItem('adminToken');
     localStorage.removeItem('adminUser');
   }, []);
